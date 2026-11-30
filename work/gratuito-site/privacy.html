@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>GRATUITO — политика конфиденциальности</title>
+<meta name="description" content="Какие данные обрабатывает сайт шоурума GRATUITO, что хранится на устройстве и куда уходят заявки.">
+<style>
+  :root { --bg: #170506; --panel: #22090B; --fg: #EFE8DA; --fg-2: #BFB2A3; --rule: rgba(220, 192, 140, .28); --brass: #DCC08C; --mark: #F3D27A; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+  main { max-width: 68ch; margin: 0 auto; display: grid; gap: 8px; }
+  a { color: var(--brass); }
+  .home { font-size: .9rem; letter-spacing: .28em; text-decoration: none; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 18px 0 4px; }
+  h2 { font-size: 1.35rem; margin: 30px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); }
+  p, ul, table { margin: 8px 0; }
+  ul { padding-left: 1.2em; }
+  li + li { margin-top: 4px; }
+  .muted { color: var(--fg-2); font-size: .92rem; }
+  .draft { padding: 14px 16px; border: 1px dashed var(--mark); border-radius: 2px; color: var(--fg); }
+  .ph { color: var(--mark); background: rgba(243, 210, 122, .12); padding: 0 4px; border-radius: 2px; font-weight: 600; white-space: nowrap; }
+  code { font-size: .9em; background: var(--panel); padding: 1px 5px; border-radius: 2px; overflow-wrap: anywhere; }
+  .tbl { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--fg-2); font-weight: 500; }
+  .consent { background: var(--panel); padding: 4px 18px 14px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="./">← GRATUITO</a>
+  <h1>Политика конфиденциальности</h1>
+  <p class="muted">Редакция от <span class="ph">[дата публикации]</span>. Относится к сайту шоурума GRATUITO (Москва, Кутузовский проспект, 30).</p>
+
+  <p class="draft"><b>Черновик.</b> Документ описывает, что сайт делает на самом деле. Поля в квадратных скобках заполняет владелец сайта. Юрист документ не проверял. Это не заключение о соответствии закону.</p>
+
+  <h2>1. Кто обрабатывает данные</h2>
+  <p>Оператор персональных данных: <span class="ph">[ОПЕРАТОР — ИП или юрлицо]</span>, <span class="ph">[ИНН/ОГРН]</span>, адрес: <span class="ph">[адрес]</span>.</p>
+  <p>Вопросы о данных и отзыв согласия: <span class="ph">[email]</span>, Telegram <a href="https://t.me/Gratuito_ceo" target="_blank" rel="noopener noreferrer">@Gratuito_ceo</a>.</p>
+
+  <h2>2. Коротко</h2>
+  <ul>
+    <li>Витрина не ставит cookie, не подключает аналитику и рекламные счётчики, не заводит аккаунты покупателей.</li>
+    <li>Формы на сайте (визит, заказ, отзыв, консьерж) по умолчанию ничего не отправляют. Они собирают текст, который вы сами копируете и отправляете менеджеру в Telegram.</li>
+    <li>Ваш выбор (примерочная и корзина) хранится только в вашем браузере. Его можно стереть кнопкой «Очистить данные сайта на этом устройстве» внизу главной страницы.</li>
+  </ul>
+
+  <h2>3. Что хранится на вашем устройстве</h2>
+  <div class="tbl"><table>
+    <tr><th>Ключ</th><th>Где</th><th>Что внутри</th><th>Зачем</th></tr>
+    <tr><td><code>gratuito-fitting</code></td><td>localStorage</td><td>Товары в примерочной: код товара, цвет, размер</td><td>Чтобы список не пропал при перезагрузке</td></tr>
+    <tr><td><code>gratuito-cart</code></td><td>localStorage</td><td>Товары в корзине: код товара, цвет, размер, количество</td><td>То же для корзины</td></tr>
+    <tr><td><code>gr-seen</code></td><td>sessionStorage</td><td>Отметка, что заставка уже показана</td><td>Не показывать заставку повторно; стирается при закрытии вкладки</td></tr>
+  </table></div>
+  <p>Имя, телефон, Telegram и тексты из форм в хранилище браузера не записываются и в адрес страницы не попадают. На сайт эти записи не передаются.</p>
+
+  <h2>4. Сторонние ресурсы</h2>
+  <p>Чтобы показать страницу, браузер загружает файлы с чужих серверов. При этом он сам передаёт им ваш IP-адрес, сведения о браузере и адрес страницы-источника. Так устроена загрузка любого внешнего файла.</p>
+  <ul>
+    <li><b>Google Fonts</b> (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>) — шрифты.</li>
+    <li><b>cdnjs / Cloudflare</b> (<code>cdnjs.cloudflare.com</code>) — библиотека three.js для 3D-вешалки.</li>
+  </ul>
+  <p>Ссылки на Яндекс Карты, Telegram и Instagram открывают эти сервисы только когда вы на них нажимаете. Дальше действуют правила этих сервисов.</p>
+  <p class="muted">Сайт размещён на <span class="ph">[хостинг]</span>. Хостинг может вести журналы запросов (IP-адрес, время, адрес страницы) по своим правилам: <span class="ph">[ссылка на правила хостинга]</span>.</p>
+
+  <h2>5. Формы и переписка с менеджером</h2>
+  <p>Формы визита, заказа, отзыва и консьерж собирают сообщение прямо в браузере. Вы видите его целиком, копируете и отправляете в Telegram сами. Сайт не узнаёт, отправили вы его или нет.</p>
+  <p>Получив сообщение, менеджер видит то, что вы в нём написали, и ваш профиль Telegram. Эти данные используются, чтобы ответить, назначить примерку, собрать и доставить заказ. Срок хранения переписки: <span class="ph">[срок хранения]</span>.</p>
+  <p>Отзыв публикуется только если вы отметили это в форме и прислали его менеджеру.</p>
+
+  <h2>6. Если включён приём заказов через сайт</h2>
+  <p>Владелец может подключить отправку заказов с сайта. Тогда в форме заказа появится отдельная галочка согласия. Она не отмечена заранее. Без неё сайт по-прежнему ничего не отправляет.</p>
+  <p>С галочкой в <span class="ph">[сервис приёма заявок, например Google Таблица владельца]</span> уходят: имя, телефон или Telegram, состав заказа, способ получения, адрес доставки (если выбрана доставка) и комментарий. Отдельная необязательная галочка — согласие на новости. Срок хранения заявок: <span class="ph">[срок хранения]</span>.</p>
+
+  <h2>7. Раздел управления</h2>
+  <p>Раздел <code>/admin</code> предназначен только для сотрудников. При входе сервер ставит одну служебную cookie сессии (<code>__Host-gr_admin</code>): без неё вход невозможен. Она живёт не дольше 8 часов и удаляется при выходе. Покупателям эта cookie не ставится.</p>
+
+  <h2>8. Ваши права</h2>
+  <p>Вы можете узнать, какие ваши данные есть у оператора, попросить исправить или удалить их и отозвать согласие. Напишите на <span class="ph">[email]</span> или менеджеру в Telegram. Срок ответа: <span class="ph">[срок ответа]</span>.</p>
+  <p>Данные на вашем устройстве вы стираете сами: кнопкой внизу главной страницы или в настройках браузера.</p>
+
+  <h2 id="consent">9. Текст согласия на обработку персональных данных</h2>
+  <div class="consent">
+    <p>Действует только если включён приём заказов через сайт и вы отметили галочку согласия в форме заказа.</p>
+    <p>Я, отмечая галочку в форме заказа на сайте шоурума GRATUITO, даю <span class="ph">[ОПЕРАТОР]</span> (<span class="ph">[ИНН/ОГРН]</span>, <span class="ph">[адрес]</span>) согласие на обработку моих персональных данных: имени, номера телефона или имени пользователя Telegram, адреса доставки (если я выбрал доставку), сведений о заказе и комментария.</p>
+    <p>Цель: оформление, согласование, сборка и доставка заказа, связь со мной по этому заказу.</p>
+    <p>Действия: сбор, запись, хранение, использование, удаление. Обработка с использованием средств автоматизации. Данные передаются <span class="ph">[сервис приёма заявок / хостинг]</span> для хранения.</p>
+    <p>Срок действия согласия: <span class="ph">[срок]</span> или до его отзыва. Отозвать согласие можно, написав на <span class="ph">[email]</span>.</p>
+  </div>
+
+  <h2>10. Изменения</h2>
+  <p>Если сайт начнёт собирать что-то новое, эта страница будет обновлена до того, как изменение заработает. Дата редакции указана вверху.</p>
+</main>
+</body>
+</html>
