@@ -53,8 +53,8 @@
     const tl = new T.TextureLoader();
     const maxAniso = R.capabilities.getMaxAnisotropy();
     const signs = [], wins = [], uppers = [], lamps = [], groups = [], glows = [];
-    const GAP = 2.85, W = 2.55;
-    const heights = [3.4, 3.0, 3.8, 3.2, 3.6, 3.1];
+    const nightE = [], nightB = [], spin = [], redraws = [];
+    const GAP = 2.85, W = 2.55, SW = 0.12; // SW — верх тротуара
 
     function signTex(text, bg, fg) {
       const c = document.createElement('canvas'); c.width = 1024; c.height = 200;
@@ -78,52 +78,309 @@
     }
     const mix = (a, b, k) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexString();
 
+    // ---------- примитивы ----------
+    function ctex(w, h, draw, rx = 1, ry = 1) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = maxAniso;
+      t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry);
+      t.userData = t.userData || {};
+      t.userData.redraw = () => { x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; };
+      t.userData.redraw();
+      return t;
+    }
+    function textTex(txt, bg, fg, w = 1024, h = 128, weight = 700) {
+      const t = ctex(w, h, (x) => {
+        if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); }
+        x.fillStyle = fg; let s = h * 0.6;
+        do { x.font = `${weight} ${s}px Geologica, Onest, sans-serif`; s -= 2; } while (x.measureText(txt).width > w * 0.88 && s > 10);
+        x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h * 0.54);
+      });
+      redraws.push(t); return t;
+    }
+    const brick = (base, mortar, rx, ry) => ctex(256, 256, (x, w, h) => {
+      x.fillStyle = mortar; x.fillRect(0, 0, w, h);
+      const bh = 32, bw = 64;
+      for (let r = 0; r < h / bh; r++) for (let k = -1; k <= w / bw; k++) {
+        const v = ((r * 31 + k * 17) % 7 + 7) % 7;
+        x.fillStyle = mix(base, v % 2 ? '#000000' : '#ffffff', v / 45);
+        x.fillRect(k * bw + (r % 2 ? bw / 2 : 0) + 3, r * bh + 3, bw - 6, bh - 6);
+      }
+    }, rx, ry);
+    const stripes = (a, b, n) => ctex(256, 64, (x, w, h) => { for (let k = 0; k < n; k++) { x.fillStyle = k % 2 ? b : a; x.fillRect(k * w / n, 0, w / n + 1, h); } });
+    const scallop = (a, b, n) => ctex(512, 96, (x, w, h) => {
+      const s = w / n;
+      for (let k = 0; k < n; k++) {
+        x.fillStyle = (b && k % 2) ? b : a;
+        x.fillRect(k * s, 0, s + 0.5, h * 0.45);
+        x.beginPath(); x.arc(k * s + s / 2, h * 0.45 - 1, s / 2, 0, Math.PI); x.fill();
+      }
+    });
+    const emi = (c, day, nightI, o = {}) => { const m = mat(c, Object.assign({ emissive: new T.Color(c), emissiveIntensity: day }, o)); nightE.push([m, day, nightI]); return m; };
+    const plane = (w, h, m, x, y, z, ry = 0) => { const p = new T.Mesh(new T.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = ry; return p; };
+    const cyl = (rt, rb, h, m, x, y, z, seg = 16) => { const c = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg), m); c.position.set(x, y, z); c.castShadow = true; c.receiveShadow = true; return c; };
+    const ball = (r, m, x, y, z, d = 1) => { const s = new T.Mesh(new T.IcosahedronGeometry(r, d), m); s.position.set(x, y, z); s.castShadow = true; return s; };
+    const metal = (c = '#2b2b2e') => mat(c, { metalness: 0.65, roughness: 0.35 });
+
+    function addBody(g, i, H, facadeM, capC, d = 2.6, bw = W) {
+      const body = box(bw, H, d, facadeM, 0, H / 2, -d / 2); body.userData.i = i; g.add(body);
+      g.add(box(bw + 0.12, 0.14, d + 0.15, mat(capC), 0, H + 0.07, -d / 2));
+    }
+    // витрина с настоящим интерфейсом + дверь
+    function shopfront(g, i, c, o = {}) {
+      const ww = o.ww || 1.5, wh = o.wh || 1.62, wx = o.wx ?? -0.32, wy = o.wy || 1.06;
+      const frameM = mat(o.frame || '#1c1c1f', { roughness: 0.5, metalness: 0.3 });
+      if (o.frameBox !== false) g.add(box(W - 0.24, 2.05, 0.1, frameM, 0, 1.08, 0.02));
+      const wm = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+      const win = plane(ww, wh, wm, wx, wy, 0.075); win.userData.i = i; g.add(win); wins.push(wm);
+      tl.load(c.win, t => { t.encoding = T.sRGBEncoding; t.anisotropy = maxAniso; fit(t, ww / wh); wm.map = t; wm.needsUpdate = true; need(); });
+      g.add(plane(ww, wh, new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0.9 }), wx, wy, 0.085));
+      const dx = o.dx ?? 0.83, dw = o.dw || 0.56, dh = o.dh || 1.66;
+      g.add(box(dw, dh, 0.06, mat(o.doorC || mix(c.color, '#111', 0.25), { roughness: 0.6 }), dx, dh / 2 + 0.06, 0.09));
+      g.add(box(0.04, 0.3, 0.05, mat(o.handle || '#d9c9a0', { metalness: 0.8, roughness: 0.3 }), dx - dw / 2 + 0.08, 0.95, 0.14, false));
+    }
+    function signAt(g, i, c, o = {}) {
+      const w = o.w || W - 0.36;
+      const sm = new T.MeshBasicMaterial({ map: signTex(c.sign, o.bg || mix(c.color, '#000', 0.08), o.fg || '#fbf7ef'), toneMapped: false });
+      const s = plane(w, w * 200 / 1024, sm, o.x || 0, o.y || 2.72, o.z ?? 0.02); s.userData.i = i; g.add(s); signs.push(sm);
+    }
+    function upperWins(g, o = {}) {
+      const m = mat(o.c || '#2a2a2e', { roughness: 0.3, metalness: 0.2, emissive: new T.Color(o.glow || '#ffcf8a'), emissiveIntensity: 0 });
+      uppers.push(m);
+      const n = o.n || 3, w = o.w || 0.46, h = o.h || 0.36, step = o.step || 0.78;
+      const fm = o.frame ? mat(o.frame) : null, sm = o.sill ? mat(o.sill) : null;
+      for (let r = 0; r < (o.rows || 1); r++) for (let k = 0; k < n; k++) {
+        const x = (k - (n - 1) / 2) * step, y = o.y + r * (h + 0.22);
+        g.add(box(w, h, 0.04, m, x, y, 0.025, false));
+        if (fm) g.add(box(w + 0.07, h + 0.07, 0.02, fm, x, y, 0.012, false));
+        if (sm) g.add(box(w + 0.1, 0.04, 0.1, sm, x, y - h / 2 - 0.03, 0.05, false));
+      }
+      return { n, step };
+    }
+    function planter(g, x, z, pot = '#e8e1d4', leaf = '#6f9a5e') {
+      g.add(cyl(0.17, 0.14, 0.32, mat(pot), x, SW + 0.16, z, 20));
+      g.add(ball(0.24, mat(leaf, { flatShading: true }), x, SW + 0.48, z));
+    }
+    function chair(g, x, z, ry, m) {
+      const c = new T.Group(); c.position.set(x, SW, z); c.rotation.y = ry;
+      c.add(box(0.3, 0.035, 0.3, m, 0, 0.42, 0));
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.add(box(0.025, 0.42, 0.025, m, a * 0.13, 0.21, b * 0.13));
+      c.add(box(0.3, 0.36, 0.03, m, 0, 0.62, -0.14));
+      g.add(c);
+    }
+    function awning(g, m, valance, y = 2.27) {
+      const aw = box(W - 0.14, 0.05, 0.8, m, 0, y, 0.36); aw.rotation.x = 0.36; g.add(aw);
+      if (valance) g.add(plane(W - 0.14, 0.2, new T.MeshStandardMaterial({ map: valance, alphaTest: 0.5, side: T.DoubleSide, roughness: 0.75 }), 0, y - 0.21, 0.755));
+    }
+
+    // ---------- шесть заведений ----------
+    const STYLES = {
+      // Хинкальная — грузинский ресторан: штукатурка, каменный цоколь, резной тбилисский балкон, терраса
+      salamuri(g, i, c) {
+        const H = 4.2;
+        addBody(g, i, H, mat('#ecdcc4', { roughness: 0.92 }), '#4a2a1e');
+        g.add(box(W + 0.04, 0.42, 0.06, mat('#b8a88f', { roughness: 0.95 }), 0, 0.21, 0.03));
+        shopfront(g, i, c, { frame: '#3b2417', doorC: '#5a3320', handle: '#c9a25a' });
+        awning(g, mat(mix(c.color, '#000000', 0.15), { roughness: 0.75 }), scallop(mix(c.color, '#000000', 0.15), null, 12));
+        signAt(g, i, c, { bg: '#3b1a14', fg: '#f1dfb8' });
+        // гирлянда под маркизой
+        const bulbM = emi('#ffd08a', 0.25, 2.6);
+        for (let k = 0; k < 11; k++) { const t = k / 10; g.add(ball(0.026, bulbM, -1.12 + t * 2.24, 1.9 - Math.sin(Math.PI * t) * 0.07, 0.8, 1)); }
+        // фонари по краям
+        const lanM = emi('#ffcf85', 0.15, 2.4);
+        for (const x of [-1.19, 1.19]) { g.add(box(0.1, 0.17, 0.1, lanM, x, 1.62, 0.1, false)); g.add(box(0.13, 0.03, 0.13, metal(), x, 1.72, 0.1, false)); }
+        // резной балкон
+        upperWins(g, { n: 3, y: 3.62, w: 0.4, h: 0.55, step: 0.62, frame: '#5b3420' });
+        const wood = mat('#6e4128', { roughness: 0.7 }), woodL = mat('#8a5a38', { roughness: 0.7 });
+        g.add(box(2.12, 0.07, 0.58, wood, 0, 3.13, 0.29));
+        for (const x of [-0.9, 0, 0.9]) g.add(box(0.06, 0.12, 0.4, wood, x, 3.04, 0.2));
+        g.add(box(2.12, 0.3, 0.04, woodL, 0, 3.32, 0.56));
+        for (let k = 0; k <= 14; k++) g.add(box(0.03, 0.42, 0.03, wood, -1.03 + k * (2.06 / 14), 3.68, 0.56, false));
+        g.add(box(2.16, 0.05, 0.07, wood, 0, 3.91, 0.56));
+        for (const x of [-1.06, 1.06]) g.add(box(0.06, 0.85, 0.06, wood, x, 3.52, 0.56));
+        const roof = box(2.3, 0.05, 0.74, mat('#5a2a20', { roughness: 0.8 }), 0, 4.04, 0.32); roof.rotation.x = 0.22; g.add(roof);
+        // терраса: столик, два стула, вино, свеча
+        const tx = -0.5, tz = 1.75, dark = mat('#3a2a20', { roughness: 0.6 });
+        g.add(cyl(0.3, 0.3, 0.035, mat('#f3ece0'), tx, SW + 0.64, tz, 24));
+        g.add(cyl(0.03, 0.03, 0.62, dark, tx, SW + 0.32, tz, 8));
+        g.add(cyl(0.16, 0.18, 0.03, dark, tx, SW + 0.015, tz));
+        chair(g, tx - 0.44, tz, Math.PI / 2, dark); chair(g, tx + 0.44, tz, -Math.PI / 2, dark);
+        g.add(cyl(0.028, 0.034, 0.2, mat('#2d4a2a', { roughness: 0.2, metalness: 0.1 }), tx + 0.08, SW + 0.76, tz - 0.04, 10));
+        g.add(ball(0.028, emi('#ffb85c', 0.3, 3), tx - 0.09, SW + 0.69, tz + 0.04));
+        planter(g, 1.12, 1.1, '#b8a88f', '#5f8a5a');
+        return H;
+      },
+      // Шаурмичная — ларёк: низкий, белый с оранжевым, окно выдачи, стойка, световой короб
+      chuburu(g, i, c) {
+        const H = 2.5, KW = W - 0.25;
+        const body = box(KW, H, 2.1, mat('#f4efe6', { roughness: 0.6 }), 0, H / 2, -1.05); body.userData.i = i; g.add(body);
+        g.add(box(KW + 0.08, 0.06, 2.2, mat('#d9d3c9'), 0, H + 0.03, -1.05));
+        const rib = ctex(256, 64, (x, w, h) => { x.fillStyle = c.color; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.16)'; for (let k = 0; k < 16; k++) x.fillRect(k * 16 + 11, 0, 4, h); }, 2, 1);
+        g.add(box(KW + 0.02, 0.86, 0.04, mat('#ffffff', { map: rib, roughness: 0.55 }), 0, 0.43, 0.02));
+        g.add(box(KW + 0.04, 0.09, 0.05, mat(c.color, { roughness: 0.6 }), 0, 2.41, 0.03));
+        g.add(box(1.34, 1.42, 0.06, mat('#222225', { metalness: 0.4, roughness: 0.4 }), -0.28, 1.6, 0.04));
+        shopfront(g, i, c, { frameBox: false, ww: 1.2, wh: 1.3, wx: -0.28, wy: 1.6, dx: 0.8, dw: 0.48, dh: 1.98, doorC: '#d8d2c8', handle: '#8a8a8a' });
+        g.add(box(1.5, 0.05, 0.36, metal('#c9c3b8'), -0.28, 0.93, 0.19));
+        for (const x of [-0.9, 0.34]) g.add(box(0.04, 0.16, 0.3, metal('#9c978d'), x, 0.84, 0.15, false));
+        const roll = cyl(0.07, 0.07, 1.42, metal('#a19c93'), -0.28, 2.34, 0.1, 12); roll.rotation.z = Math.PI / 2; g.add(roll);
+        g.add(box(KW + 0.1, 0.52, 0.3, mat('#1d1d1f', { roughness: 0.5 }), 0, 2.84, -0.04));
+        signAt(g, i, c, { y: 2.84, z: 0.115, w: KW - 0.02, bg: c.color, fg: '#ffffff' });
+        // меню-лайтбокс сбоку окна
+        g.add(plane(0.36, 0.5, new T.MeshBasicMaterial({ map: textTex(window.QS_LANG === 'en' ? 'MENU' : 'МЕНЮ', '#1d1d1f', '#ffb066', 256, 128), toneMapped: false }), 0.8, 2.24, 0.13));
+        // высокий столик и урна
+        const st = metal('#3a3a3d');
+        g.add(cyl(0.24, 0.24, 0.035, mat('#e9e3d8'), -0.55, SW + 1.02, 1.85, 24));
+        g.add(cyl(0.03, 0.03, 1.0, st, -0.55, SW + 0.51, 1.85, 8));
+        g.add(cyl(0.2, 0.22, 0.03, st, -0.55, SW + 0.015, 1.85));
+        g.add(cyl(0.035, 0.03, 0.11, mat('#c0392b'), -0.48, SW + 1.09, 1.82, 10));
+        g.add(cyl(0.14, 0.12, 0.5, metal('#3d3f3a'), 1.15, SW + 0.25, 0.5, 16));
+        return H;
+      },
+      // Мята — барбершоп: тёмно-зелёный фасад, чёрный козырёк, барберский столб, лампы-гусаки, кронштейн с ножницами
+      myata(g, i, c) {
+        const H = 3.75;
+        addBody(g, i, H, mat('#1f3a32', { roughness: 0.85 }), '#0f1d19');
+        g.add(box(W + 0.04, 0.32, 0.06, mat('#121614', { roughness: 0.7 }), 0, 0.16, 0.03));
+        shopfront(g, i, c, { frame: '#0d0d0f', doorC: '#121514', handle: '#c8a96a', dx: 0.78 });
+        g.add(box(W - 0.1, 0.08, 0.62, mat('#111214', { roughness: 0.5 }), 0, 2.2, 0.31));
+        g.add(plane(W - 0.1, 0.08, new T.MeshBasicMaterial({ map: textTex('BARBERSHOP', '#111214', '#e9e4da', 1024, 64), toneMapped: false }), 0, 2.2, 0.623));
+        signAt(g, i, c, { y: 2.68, bg: '#101b17', fg: '#d9c08a' });
+        const brass = metal('#b89456');
+        const shadeM = emi('#ffe1a8', 0.1, 2.2);
+        for (const x of [-0.8, 0, 0.8]) { g.add(box(0.02, 0.02, 0.22, brass, x, 3.04, 0.11, false)); g.add(cyl(0.03, 0.07, 0.07, shadeM, x, 3.0, 0.22, 12)); }
+        upperWins(g, { n: 3, y: 3.38, w: 0.46, h: 0.34, frame: '#0b0f0d' });
+        // барберский столб
+        const poleTex = ctex(128, 256, (x, w, h) => {
+          const cols = ['#c8102e', '#ffffff', '#1d3f8f', '#ffffff'];
+          for (let k = -4; k < 12; k++) { x.fillStyle = cols[(k + 400) % 4]; x.beginPath(); x.moveTo(0, k * 32); x.lineTo(w, k * 32 - 64); x.lineTo(w, k * 32 - 32); x.lineTo(0, k * 32 + 32); x.fill(); }
+        }, 1, 1);
+        const pm = new T.MeshStandardMaterial({ map: poleTex, roughness: 0.25, emissive: new T.Color('#ffffff'), emissiveMap: poleTex, emissiveIntensity: 0 });
+        nightE.push([pm, 0, 0.7]);
+        const pole = cyl(0.07, 0.07, 0.72, pm, 1.17, 1.48, 0.16, 24); g.add(pole); spin.push(pole);
+        g.add(cyl(0.09, 0.09, 0.74, new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.5 }), 1.17, 1.48, 0.16, 24));
+        const chrome = metal('#d6d6d6');
+        g.add(ball(0.095, chrome, 1.17, 1.9, 0.16, 2)); g.add(cyl(0.095, 0.08, 0.06, chrome, 1.17, 1.08, 0.16, 20));
+        g.add(box(0.04, 0.04, 0.14, chrome, 1.17, 1.66, 0.07, false));
+        // кронштейн с ножницами
+        const sc = ctex(256, 256, (x, w, h) => {
+          x.fillStyle = c.color; x.fillRect(0, 0, w, h);
+          x.strokeStyle = '#ffffff'; x.lineWidth = 14; x.lineCap = 'round';
+          x.beginPath(); x.moveTo(98, 170); x.lineTo(186, 40); x.stroke();
+          x.beginPath(); x.moveTo(158, 170); x.lineTo(70, 40); x.stroke();
+          for (const cx of [88, 168]) { x.beginPath(); x.arc(cx, 194, 28, 0, Math.PI * 2); x.stroke(); }
+        });
+        const scM = new T.MeshBasicMaterial({ map: sc, toneMapped: false }), edge = mat('#0d0d0f');
+        g.add(new T.Mesh(new T.BoxGeometry(0.03, 0.42, 0.42), [scM, scM, edge, edge, edge, edge]).translateX(-1.2).translateY(2.98).translateZ(0.3));
+        g.add(box(0.03, 0.03, 0.5, brass, -1.2, 3.21, 0.25, false));
+        planter(g, -1.06, 0.55, '#151515', '#4f7a4a');
+        return H;
+      },
+      // GRATUITO — премиальный шоурум: светлый камень, пилястры, бронза, ковровая дорожка, стойки с канатом, топиарии
+      gratuito(g, i, c) {
+        const H = 3.75;
+        addBody(g, i, H, mat('#ebe5da', { roughness: 0.6 }), '#2a2624');
+        for (const x of [-1.2, 1.2]) g.add(box(0.14, H - 0.1, 0.08, mat('#ded5c7', { roughness: 0.55 }), x, (H - 0.1) / 2, 0.04));
+        shopfront(g, i, c, { frame: '#3a2a1c', doorC: '#141414', handle: '#d4b06a' });
+        const gold = metal('#cfa95e');
+        g.add(box(W - 0.3, 0.06, 0.56, mat('#111111', { roughness: 0.45 }), 0, 2.2, 0.28));
+        g.add(box(W - 0.3, 0.025, 0.025, gold, 0, 2.17, 0.56, false));
+        signAt(g, i, c, { y: 2.6, w: W - 0.6, bg: '#131111', fg: '#d8b878' });
+        upperWins(g, { n: 3, y: 3.17, w: 0.42, h: 0.55, frame: '#2b2420' });
+        for (const x of [-0.78, 0, 0.78]) {
+          g.add(box(0.54, 0.03, 0.15, metal('#1a1a1a'), x, 2.89, 0.075, false));
+          g.add(box(0.54, 0.025, 0.025, metal('#1a1a1a'), x, 3.12, 0.15, false));
+          for (let k = 0; k < 6; k++) g.add(box(0.012, 0.22, 0.012, metal('#1a1a1a'), x - 0.25 + k * 0.1, 3.0, 0.15, false));
+        }
+        // ковровая дорожка и стойки
+        const carpet = plane(0.5, 1.4, mat(c.color, { roughness: 1 }), 0.83, SW + 0.004, 0.75); carpet.rotation.x = -Math.PI / 2; carpet.receiveShadow = true; g.add(carpet);
+        const rope = mat(c.color, { roughness: 0.9 });
+        for (const x of [0.48, 1.18]) {
+          for (const z of [0.75, 1.4]) { g.add(cyl(0.02, 0.02, 0.62, gold, x, SW + 0.31, z, 10)); g.add(ball(0.035, gold, x, SW + 0.64, z, 2)); g.add(cyl(0.09, 0.09, 0.025, gold, x, SW + 0.012, z, 16)); }
+          const r = cyl(0.014, 0.014, 0.65, rope, x, SW + 0.55, 1.075, 8); r.rotation.x = Math.PI / 2; g.add(r);
+        }
+        // топиарий
+        const pot = mat('#151515', { roughness: 0.4 }), leaf = mat('#3f6b3a', { flatShading: true });
+        g.add(box(0.32, 0.36, 0.32, pot, -1.02, SW + 0.18, 0.5));
+        g.add(cyl(0.02, 0.02, 0.32, mat('#5a4030'), -1.02, SW + 0.5, 0.5, 6));
+        g.add(ball(0.21, leaf, -1.02, SW + 0.8, 0.5, 2));
+        return H;
+      },
+      // Vardis Guli — бутик: пудровый фасад, полосатая маркиза с фестонами, ящики с цветами, манекен и штендер
+      vardis(g, i, c) {
+        const H = 3.65;
+        addBody(g, i, H, mat('#f2d9dc', { roughness: 0.85 }), mix(c.color, '#1b1b1d', 0.35));
+        shopfront(g, i, c, { frame: '#f7f2ee', doorC: c.color, handle: '#d9c9a0' });
+        awning(g, mat('#ffffff', { map: stripes(c.color, '#fbf5f2', 12), roughness: 0.75 }), scallop(c.color, '#fbf5f2', 12));
+        signAt(g, i, c, { bg: '#fbf5f2', fg: c.color });
+        const u = upperWins(g, { n: 3, y: 3.3, w: 0.44, h: 0.36, frame: '#fbf5f2' });
+        const flowers = ['#e86a8a', '#f4b6c2', '#ffffff', '#d94f70'].map(f => mat(f, { flatShading: true })), green = mat('#6f9a5e', { flatShading: true });
+        for (let k = 0; k < u.n; k++) {
+          const x = (k - (u.n - 1) / 2) * u.step;
+          g.add(box(0.52, 0.1, 0.14, mat('#fbf5f2'), x, 3.06, 0.08, false));
+          for (let f = 0; f < 5; f++) g.add(ball(0.045, f % 2 ? green : flowers[(f + k) % 4], x - 0.2 + f * 0.1, 3.15, 0.09, 0));
+        }
+        // манекен в платье
+        const mx = -0.92, mz = 1.25, dress = mat(c.color, { roughness: 0.8 }), wood = mat('#8a6a4a', { roughness: 0.6 });
+        g.add(cyl(0.015, 0.015, 0.5, wood, mx, SW + 0.25, mz, 8));
+        for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; const leg = box(0.02, 0.02, 0.26, wood, mx + Math.sin(a) * 0.11, SW + 0.03, mz + Math.cos(a) * 0.11); leg.rotation.y = a; g.add(leg); }
+        g.add(cyl(0.12, 0.3, 0.56, dress, mx, SW + 0.78, mz, 24));
+        const torso = new T.Mesh(new T.LatheGeometry([[0, 0], [0.12, 0], [0.1, 0.1], [0.14, 0.26], [0.15, 0.34], [0.09, 0.4], [0.035, 0.43], [0.035, 0.5], [0, 0.52]].map(p => new T.Vector2(p[0], p[1])), 24), mat('#f1e7dc', { roughness: 0.7 }));
+        torso.position.set(mx, SW + 1.06, mz); torso.castShadow = true; g.add(torso);
+        g.add(cyl(0.122, 0.122, 0.2, dress, mx, SW + 1.14, mz, 24));
+        // штендер
+        const boardT = textTex('NEW', '#2b2b2b', '#f4efe8', 256, 256, 600);
+        const bm = mat('#ffffff', { map: boardT, roughness: 0.9 });
+        for (const s of [-1, 1]) { const b = box(0.4, 0.62, 0.025, bm, 0.2, SW + 0.31, 1.45 + s * 0.08); b.rotation.x = s * 0.16; g.add(b); }
+        return H;
+      },
+      // VES SHOP — винтажный магазин: кирпич, выгоревшая маркиза, неон в окне, вешалка с одеждой на улице
+      ves(g, i, c) {
+        const H = 3.45;
+        addBody(g, i, H, mat('#ffffff', { map: brick('#8a4a36', '#cdbfae', 2.4, 3.4), roughness: 0.95 }), '#2a2522');
+        shopfront(g, i, c, { frame: '#262a2e', doorC: '#2f3b46', handle: '#b9a27a' });
+        awning(g, mat(mix(c.color, '#efe9df', 0.2), { roughness: 0.85 }));
+        g.add(plane(W - 0.14, 0.2, new T.MeshStandardMaterial({ map: textTex('VINTAGE · SECOND HAND', mix(c.color, '#efe9df', 0.2), '#f4efe6', 1024, 80), roughness: 0.85 }), 0, 2.06, 0.755));
+        signAt(g, i, c, { bg: '#1d2228', fg: '#e8e0cf' });
+        upperWins(g, { n: 2, y: 3.12, w: 0.8, h: 0.38, step: 1.1, frame: '#1d2228', glow: '#ffd9a0' });
+        const neon = new T.MeshBasicMaterial({ map: textTex('vintage', null, '#ff5fa8', 512, 128, 500), transparent: true, opacity: 0.6, toneMapped: false, depthWrite: false });
+        nightB.push([neon, 0.6, 1]);
+        g.add(plane(0.66, 0.17, neon, -0.55, 3.12, 0.05));
+        // вешалка с одеждой — боком к фасаду, чтобы не закрывать витрину
+        const rx = -0.98, rz = 1.55, st = metal('#2b2b2e');
+        for (const s of [-1, 1]) { g.add(cyl(0.016, 0.016, 1.38, st, rx, SW + 0.69, rz + s * 0.6, 8)); g.add(box(0.44, 0.03, 0.04, st, rx, SW + 0.015, rz + s * 0.6)); }
+        const bar = cyl(0.016, 0.016, 1.24, st, rx, SW + 1.38, rz, 8); bar.rotation.x = Math.PI / 2; g.add(bar);
+        const cols = ['#c9b48a', '#6c8ba8', '#8b3a3a', '#2f3b46', '#d9cbb0', '#5d6b4a', '#b07a4f'];
+        cols.forEach((col, k) => {
+          const z = rz - 0.48 + k * 0.16;
+          g.add(box(0.26, 0.05, 0.012, metal('#9a8f80'), rx, SW + 1.33, z, false));
+          const len = k % 3 === 1 ? 0.78 : 0.62;
+          const gm = box(0.38, len, 0.035, mat(col, { roughness: 0.95 }), rx, SW + 1.3 - len / 2, z); gm.rotation.y = (k % 2 ? 1 : -1) * 0.22; g.add(gm);
+        });
+        planter(g, 1.12, 1.15, '#3a3a3a', '#5f8a5a');
+        return H;
+      }
+    };
+    // запасной вариант для новых кейсов
+    function generic(g, i, c) {
+      const H = 3.3;
+      addBody(g, i, H, mat(mix(c.color, '#efe9df', 0.78)), mix(c.color, '#1b1b1d', 0.35));
+      shopfront(g, i, c);
+      awning(g, mat(c.color, { roughness: 0.7 }));
+      g.add(box(W - 0.14, 0.2, 0.03, mat(c.color, { roughness: 0.7 }), 0, 2.06, 0.74));
+      signAt(g, i, c);
+      upperWins(g, { y: 3.1 });
+      planter(g, -1.05, 0.55);
+      return H;
+    }
+
     cases.forEach((c, i) => {
       const g = new T.Group(); g.position.x = (i - (cases.length - 1) / 2) * GAP; g.userData.i = i;
-      const H = heights[i % heights.length];
-      const facade = mat(mix(c.color, '#efe9df', i === 3 ? 0.55 : 0.78));
-      const body = box(W, H, 2.6, facade, 0, H / 2, -1.3); body.userData.i = i; g.add(body);
-      g.add(box(W + 0.12, 0.14, 2.75, mat(mix(c.color, '#1b1b1d', 0.35)), 0, H + 0.07, -1.3));
-      // ground-floor storefront
-      const frameM = mat('#1c1c1f', { roughness: 0.5, metalness: 0.3 });
-      g.add(box(W - 0.24, 2.05, 0.1, frameM, 0, 1.08, 0.02));
-      const winAspect = 1.5 / 1.62;
-      const wm = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-      const win = new T.Mesh(new T.PlaneGeometry(1.5, 1.62), wm);
-      win.position.set(-0.32, 1.06, 0.075); win.userData.i = i; g.add(win); wins.push(wm);
-      tl.load(c.win, t => { t.encoding = T.sRGBEncoding; t.anisotropy = maxAniso; fit(t, winAspect); wm.map = t; wm.needsUpdate = true; need(); });
-      // glass sheen
-      const gl = new T.Mesh(new T.PlaneGeometry(1.5, 1.62), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0.9 }));
-      gl.position.set(-0.32, 1.06, 0.085); g.add(gl);
-      const door = box(0.56, 1.66, 0.06, mat(mix(c.color, '#111', 0.25), { roughness: 0.6 }), 0.83, 0.89, 0.09); g.add(door);
-      g.add(box(0.04, 0.3, 0.05, mat('#d9c9a0', { metalness: 0.8, roughness: 0.3 }), 0.63, 0.95, 0.14, false));
-      // awning
-      const awM = mat(c.color, { roughness: 0.7 });
-      const aw = box(W - 0.14, 0.05, 0.78, awM, 0, 2.27, 0.36); aw.rotation.x = 0.36; g.add(aw);
-      g.add(box(W - 0.14, 0.2, 0.03, awM, 0, 2.06, 0.74));
-      // sign
-      const sm = new T.MeshBasicMaterial({ map: signTex(c.sign, mix(c.color, '#000', 0.08), '#fbf7ef'), toneMapped: false });
-      const sign = new T.Mesh(new T.PlaneGeometry(W - 0.36, (W - 0.36) * 200 / 1024), sm);
-      sign.position.set(0, 2.72, 0.02); sign.userData.i = i; g.add(sign); signs.push(sm);
-      // upper floor windows
-      const upM = mat('#2a2a2e', { roughness: 0.3, metalness: 0.2, emissive: new T.Color('#ffcf8a'), emissiveIntensity: 0 });
-      uppers.push(upM);
-      const rows = H > 3.3 ? 2 : 1;
-      for (let r = 0; r < rows; r++) for (let k = 0; k < 3; k++) {
-        const y = 3.15 + r * 0.55; if (y + 0.2 > H) continue;
-        g.add(box(0.46, 0.36, 0.04, upM, -0.78 + k * 0.78, y, 0.01, false));
-      }
-      // planter
-      const pot = new T.Mesh(new T.CylinderGeometry(0.17, 0.14, 0.32, 20), mat('#e8e1d4'));
-      pot.position.set(-1.05, 0.28, 0.55); pot.castShadow = true; g.add(pot);
-      const bush = new T.Mesh(new T.IcosahedronGeometry(0.24, 1), mat(i % 2 ? '#5f8a5a' : '#6f9a5e', { flatShading: true }));
-      bush.position.set(-1.05, 0.6, 0.55); bush.castShadow = true; g.add(bush);
-      // hover glow on the pavement
+      (STYLES[c.id] || generic)(g, i, c);
+      // подсветка на тротуаре при наведении
       const gm = new T.MeshBasicMaterial({ color: new T.Color(c.color), transparent: true, opacity: 0, depthWrite: false });
       const glow = new T.Mesh(new T.PlaneGeometry(W - 0.2, 2.6), gm);
       glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.13, 1.6); g.add(glow); glows.push(gm);
       scene.add(g); groups.push(g);
-      // lamp post between shops
       if (i < cases.length - 1) {
         const lp = new T.Group(); lp.position.set(g.position.x + GAP / 2, 0, 3.22);
         const pole = new T.Mesh(new T.CylinderGeometry(0.035, 0.05, 2.7, 10), mat('#2b2b2e', { metalness: 0.6, roughness: 0.4 }));
@@ -133,7 +390,6 @@
         scene.add(lp);
       }
     });
-
     // theme: day / night
     let night = false;
     function theme() {
@@ -148,12 +404,14 @@
       uppers.forEach((m, i) => { m.emissiveIntensity = night ? (i % 3 === 1 ? 0.15 : 0.9) : 0; });
       lamps.forEach(m => { m.emissiveIntensity = night ? 2.2 : 0; });
       wins.forEach(m => m.color.setScalar(night ? 1.0 : 0.94));
+      nightE.forEach(([m, d, n]) => { m.emissiveIntensity = night ? n : d; });
+      nightB.forEach(([m, d, n]) => { m.opacity = night ? n : d; });
       need();
     }
     theme();
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    if (document.fonts && document.fonts.load) document.fonts.load('700 60px Geologica').then(() => signs.forEach(s => s.map.userData.draw())).catch(() => {});
+    if (document.fonts && document.fonts.load) document.fonts.load('700 60px Geologica').then(() => { signs.forEach(s => s.map.userData.draw()); redraws.forEach(t => t.userData.redraw()); need(); }).catch(() => {});
 
     // camera rig
     const tgt = new T.Vector3(), pos = new T.Vector3(), curT = new T.Vector3(), curP = new T.Vector3();
@@ -233,6 +491,7 @@
       cam.position.copy(curP); cam.lookAt(curT);
       glows.forEach((m, i) => { const to = (i === sel || i === hover) ? (night ? 0.38 : 0.22) : 0; m.opacity += (to - m.opacity) * 0.15; });
       signs.forEach((m, i) => { const to = (i === sel || i === hover) ? 1.0 : (night ? 0.9 : 0.86); m.color.setScalar(m.color.r + (to - m.color.r) * 0.2); });
+      spin.forEach(p => { p.rotation.y += reduce ? 0 : 0.03; });
       R.render(scene, cam);
       const moving = curP.distanceTo(pos) > 0.002 || curT.distanceTo(tgt) > 0.002;
       if (visible && (moving || now - last < 700)) raf = requestAnimationFrame(frame);
