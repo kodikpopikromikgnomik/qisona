@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QISONA — работы</title>
-<meta name="description" content="Сайты, CRM, QR-меню и Telegram-системы для кафе, шоурумов и салонов. Реальные проекты с живыми демо.">
+<meta name="description" content="QISONA разрабатывает сайты, CRM и Telegram Mini Apps. Изучите проекты, скачайте портфолио или пришлите техническое задание.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f2eee7">
 <meta property="og:type" content="website">
@@ -16,13 +16,13 @@
 <link rel="canonical" href="https://kodikpopikromikgnomik.github.io/qisona/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;500;600;700;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=2">
+<link rel="stylesheet" href="assets/css/site.css?v=3">
 </head>
 <body>
 <div class="prog" id="prog"></div>
 <header class="bar" id="bar">
   <a class="logo" href="#top" data-home><i></i>QISONA</a>
-  <nav aria-label="Разделы"><a href="#works" data-home>Работы</a><a href="#arena" data-home>Продукт</a><a href="#team" data-home>Команда</a><a href="#lab" data-home>Лаборатория</a><a href="#price" data-home>Цены</a><a href="#contact" data-home>Контакты</a></nav>
+  <nav aria-label="Разделы"><a href="#works" data-home>Работы</a><a href="#auto" data-home>Продукты</a><a href="#team" data-home>Команда</a><a href="#lab" data-home>Лаборатория</a><a href="#business" data-home>Услуги</a><a href="#contact" data-home>Контакты</a></nav>
   <button class="lang" id="lang" type="button">EN</button>
   <a class="pill" href="https://t.me/QisonaRRL" target="_blank" rel="noopener" data-mag><span class="lg">Написать в Telegram</span><span class="sm">Telegram</span></a>
 </header>
@@ -30,7 +30,7 @@
 <main id="index">
   <section class="hero" id="top" aria-label="Улица проектов">
     <div class="hero-t">
-      <h1><span class="line"><span>Сайты, CRM и QR-системы</span></span><span class="line"><span>для небольших бизнесов</span></span></h1>
+      <h1><span class="line"><span>Сайты и CRM</span></span><span class="line"><span>для бизнеса</span></span></h1>
       <p>Шесть витрин на этой улице — шесть наших проектов: хинкальная, шаурмичная, салоны, два шоурума и магазин. В окнах их настоящие интерфейсы.</p>
     </div>
     <div class="cv" id="cv"><div class="street-nav" id="snav"><button class="rbtn" id="sprev" aria-label="Предыдущая витрина">←</button><button class="rbtn" id="snext" aria-label="Следующая витрина">→</button></div></div>
@@ -44,8 +44,8 @@
 
   <section class="sec" id="works">
     <div class="wrap">
-      <div class="sec-h"><h2 data-rv="mask">Работы</h2><p data-rv>Каждый кейс открывается целиком: задача, архитектура, решения и живое демо, которое можно потрогать прямо здесь.</p></div>
-      <div class="works" id="rows"></div>
+      <div class="sec-h"><h2 data-rv="mask">Работы</h2><p data-rv>Выберите проект, чтобы посмотреть интерфейс и разобраться, как он работает. В карточках указано, где доступно демо, а где — снимки экранов.</p></div>
+      <div class="works" id="rows"></div><div class="q-links"><a class="q-link" href="QISONA.pdf" download>Скачать портфолио ↓</a><a class="q-link" href="#business">Обсудить ТЗ ↗</a></div>
     </div>
   </section>
 
@@ -67,7 +67,7 @@
       </div>
       <div class="trust">
         <div><b data-count="2021">2021</b><span>занимаемся сайтами и системами для бизнеса</span></div>
-        <div><b>Договор</b><span>фиксируем состав работ, сроки и стоимость</span></div>
+        <div><b>Договор</b><span>фиксируем этапы, сроки и критерии приёмки</span></div>
         <div><b>Демо</b><span>показываем рабочую версию до запуска, а не картинку</span></div>
       </div>
       <div class="meet">
@@ -81,6 +81,13 @@
     </div>
   </section>
 
+  <section class="sec q-auto" id="auto"><div class="wrap q-split">
+<div><small>Собственный продукт · локальная версия</small>
+<h2>AutoService OS</h2><p>Клиент выбирает время в Telegram. Администратор видит запись в CRM и распределяет машины по боксам. Мастер находит историю визитов в карточке автомобиля.</p>
+<a class="q-link" href="https://t.me/QisonaRRL?text=AutoService%20OS%20%E2%80%94%20demo">Запросить показ в Telegram ↗</a></div>
+<div class="q-panel"><small>Пример смены · демоданные</small>
+<div><b>01</b><span>Мойка</span><strong>Свободно</strong></div><div><b>02</b><span>Мойка</span><strong>10:30 · Kia</strong></div><div><b>03</b><span>Сервис</span><strong>11:00 · BMW</strong></div><div><b>04</b><span>Сервис</span><strong>В работе</strong></div>
+</div></div></section>
   <section class="sec arena" id="arena">
     <div class="wrap grid">
       <div>
@@ -107,15 +114,15 @@
   </section>
 
   <section class="sec" id="more" style="padding-top:0">
-    <div class="wrap"><div class="sec-h"><h2 data-rv="mask" style="font-size:clamp(34px,4.4vw,64px)">Ещё сайты</h2><div class="rail-ctl"><button class="rbtn" id="rprev" aria-label="Назад">←</button><button class="rbtn" id="rnext" aria-label="Вперёд">→</button></div></div></div>
+    <div class="wrap"><div class="sec-h"><h2 data-rv="mask" style="font-size:clamp(34px,4.4vw,64px)">Сайты и концепты</h2><div class="rail-ctl"><button class="rbtn" id="rprev" aria-label="Назад">←</button><button class="rbtn" id="rnext" aria-label="Вперёд">→</button></div></div></div>
     <div class="rail-wrap"><div class="rail" id="rail" tabindex="0" aria-label="Галерея сайтов"></div></div>
   </section>
 
-  <section class="sec price" id="price" style="background:var(--paper2)">
+  <section class="sec business" id="business" style="background:var(--paper2)">
     <div class="wrap grid">
       <div class="txt">
-        <h2 data-rv="mask">Из чего складывается цена</h2>
-        <p data-rv>Пример настоящей сметы для кафе, без округлений. Каждая строка — отдельная услуга: её можно убрать или заказать отдельно.</p>
+        <h2 data-rv="mask">Для компаний</h2>
+        <p data-rv>Пришлите ТЗ или опишите задачу. Роман Летодиани работает по договору как самозанятый и выдаёт чек. Сроки согласуем после разбора требований и интеграций.</p>
         <div class="steps" data-rv>
           <div><b>Разговор</b><span>Что продаёте, кому и что должно работать с первого дня.</span></div>
           <div><b>Демо</b><span>Показываем рабочее демо в вашем стиле, а не картинку.</span></div>
@@ -124,7 +131,7 @@
         </div>
         <p data-rv style="font-size:15px">Мы пишем код с помощью ИИ-инструментов: так быстрее. Архитектура, проверка в браузере и ответственность за запуск остаются на нас.</p>
       </div>
-      <div class="receipt" id="receipt"></div>
+      <div class="q-services"><a href="web.html"><b>Сайты и каталоги<i aria-hidden="true"> ↗</i></b><span>От подбора товара до заявки в Telegram.</span></a><a href="crm.html"><b>CRM и автоматизация<i aria-hidden="true"> ↗</i></b><span>Запись, история визитов и отчёты для команды.</span></a><a href="telegram.html"><b>Telegram Mini Apps<i aria-hidden="true"> ↗</i></b><span>Личные кабинеты и интерактивные сценарии.</span></a><p>Технологии проектов</p><span>HTML · CSS · JavaScript · Three.js · Telegram · Google Sheets · QR · NFC</span><div class="q-links"><a class="q-link" href="mailto:qisonaletodiani@gmail.com?subject=QISONA">Прислать ТЗ ↗</a><a class="q-link" href="QISONA.pdf" download>Скачать портфолио ↓</a></div></div>
     </div>
   </section>
 
@@ -133,7 +140,6 @@
       <div class="txt"><h2 data-rv="mask">Расскажите о бизнесе</h2><p data-rv>Отметьте, что нужно, и отправьте заявку в Telegram одной кнопкой. Или напишите напрямую.</p>
         <ul class="cts" data-rv>
           <li><small>Telegram</small><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener" data-cur="Написать">@QisonaRRL</a></li>
-          <li><small>Телефон</small><a href="tel:+79503606285" data-cur="Позвонить">+7 950 360-62-85</a></li>
           <li><small>Почта</small><a href="mailto:qisonaletodiani@gmail.com" data-cur="Написать">qisonaletodiani@gmail.com</a></li>
         </ul></div>
       <form class="form" id="brief" data-rv>
@@ -145,11 +151,11 @@
       </form>
     </div>
   </section>
-  <footer><span>QISONA · сайты, CRM, Telegram и QR-системы</span><span class="fc"><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener">t.me/QisonaRRL</a><a href="tel:+79503606285">+7 950 360-62-85</a><a href="mailto:qisonaletodiani@gmail.com">qisonaletodiani@gmail.com</a></span><span>С 2021 года · по договору · встречи в Москве и области</span></footer>
+  <footer><span>QISONA · сайты, CRM, Telegram и QR-системы</span><span class="fc"><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener">t.me/QisonaRRL</a><a href="mailto:qisonaletodiani@gmail.com">qisonaletodiani@gmail.com</a></span><span>С 2021 года · по договору · встречи в Москве и области</span></footer>
 </main>
 
 <main id="case" class="case" hidden></main>
-<nav class="mbar" id="mbar" aria-label="Связаться"><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6.1 1.9l4.6 1.4 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.4 4.6 3.4c.7.5 1.7.1 1.9-.8l3-14.5c.2-1-.8-1.8-1.9-1.4Z" fill="currentColor"/></svg><span>Telegram</span></a><a href="tel:+79503606285"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" fill="currentColor"/></svg><span>Позвонить</span></a></nav>
+<nav class="mbar" id="mbar" aria-label="Связаться"><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6.1 1.9l4.6 1.4 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.4 4.6 3.4c.7.5 1.7.1 1.9-.8l3-14.5c.2-1-.8-1.8-1.9-1.4Z" fill="currentColor"/></svg><span>Telegram</span></a><a href="mailto:qisonaletodiani@gmail.com"><span>Почта</span></a></nav>
 <div class="wipe" id="wipe"></div>
 <div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
 <div class="cur" id="cur"></div><div class="cur-r" id="curr"><em></em></div>
@@ -157,10 +163,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/data.en.js"></script>
-<script src="assets/js/street.js?v=2"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/i18n.js?v=3"></script>
+<script src="assets/js/data.js?v=3"></script>
+<script src="assets/js/data.en.js?v=3"></script>
+<script src="assets/js/street.js?v=3"></script>
+<script src="assets/js/app.js?v=3"></script>
 </body>
 </html>

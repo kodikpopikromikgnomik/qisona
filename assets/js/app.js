@@ -1,7 +1,7 @@
 {
 const D = window.QS_DATA, G = window.gsap, ST = window.ScrollTrigger;
 const LANG = window.QS_LANG || 'ru', t = window.t || (x => x), EN = LANG === 'en' ? window.QS_DATA_EN : null;
-if (EN) { D.cases.forEach(c => Object.assign(c, EN.cases[c.id] || {})); Object.assign(D.arena, EN.arena); D.lab = EN.lab; D.more = EN.more; D.receipt = EN.receipt; }
+if (EN) { D.cases.forEach(c => Object.assign(c, EN.cases[c.id] || {})); Object.assign(D.arena, EN.arena); D.lab = EN.lab; D.more = EN.more; }
 window.QS_I18N && window.QS_I18N.translateStatic();
 { const lb = document.getElementById('lang'); if (lb) { lb.textContent = LANG === 'en' ? 'RU' : 'EN'; lb.setAttribute('aria-label', LANG === 'en' ? 'Русская версия' : 'English version'); lb.onclick = () => window.QS_I18N.setLang(LANG === 'en' ? 'ru' : 'en'); } }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -34,13 +34,9 @@ $('#labs').innerHTML = D.lab.map((l, i) => `
 
 $('#rail').innerHTML = D.more.map(m => `<figure class="slide${m[0] === 'maxel' || m[0] === 'shugur' ? ' m' : ''}"><div class="fr"><img src="${img(m[0])}" alt="${t('Сайт ')}${esc(m[1])}" loading="lazy" draggable="false"></div><h4>${esc(m[1])}</h4><p>${esc(m[2])}</p></figure>`).join('');
 
-const sum = D.receipt.reduce((a, r) => a + r[1], 0);
-const rub = n => n.toLocaleString(LANG === 'en' ? 'en-US' : 'ru-RU').replace(/ /g, ' ') + ' ₽';
-$('#receipt').innerHTML = `<h3>${t('Пример сметы')}</h3><p class="sub">${t('кафе на фуд-корте, Москва · ноябрь 2026')}</p><div style="margin-top:22px">${D.receipt.map(r => `<div class="ri">${esc(r[0])}<span></span>${r[1] ? `<b>${rub(r[1])}</b>` : `<em>${t('в подарок')}</em>`}</div>`).join('')}</div><div class="rt"><span>${t('Итого разово')}</span><b>${rub(sum)}</b></div><div class="ri" style="margin-top:6px">${t('Ежемесячно')}<span></span><b>3 500 ₽</b></div><p class="rnote">${t('Каждую строку можно заказать отдельно, состав подбирается под заведение.')}</p>`;
-
 /* ---------- brief ---------- */
-const BIZ = ['Кафе или ресторан', 'Салон или барбершоп', 'Магазин или шоурум', 'Другое'], NEED = ['Сайт', 'QR-меню', 'QR-чаевые', 'NFC-отзывы', 'Онлайн-запись', 'CRM', 'Заказы в Telegram', 'Яндекс Карты и 2ГИС'];
-const bs = { biz: BIZ[0], need: new Set(['Сайт', 'QR-меню']) };
+const BIZ = ['Компания', 'Автосервис', 'Кафе или ресторан', 'Салон или барбершоп', 'Магазин или шоурум', 'Другое'], NEED = ['Сайт', 'Telegram Mini App', 'QR-меню', 'QR-чаевые', 'NFC-отзывы', 'Онлайн-запись', 'CRM', 'Заказы в Telegram', 'Яндекс Карты и 2ГИС'];
+const bs = { biz: BIZ[0], need: new Set() };
 const chip = (v, on) => `<button type="button" class="chip" aria-pressed="${on}" data-v="${esc(v)}">${esc(t(v))}</button>`;
 const lc = x => (x = t(x), /^(QR|NFC|CRM|Яндекс|Yandex|Telegram)/.test(x) ? x : x[0].toLowerCase() + x.slice(1));
 function btext() { const nm = $('#nm').value.trim(), n = [...bs.need]; if (LANG === 'en') return `Hello! ${nm ? nm + '. ' : ''}Business type: ${lc(bs.biz)}.\nWe need: ${n.length ? n.map(lc).join(', ') : t('пока не знаю, нужна консультация')}.\nWhat would the timeline and cost be?`;
@@ -389,8 +385,8 @@ function show(view, scrollTarget) {
       document.title = `${c.n} — QISONA`; bindDemo(c, cs); magnet(cs); scrollTo(0, 0); caseAnim(cs);
     } else {
       cs.hidden = true; cs.innerHTML = ''; idx.hidden = false; document.title = t('QISONA — работы');
-      const t = scrollTarget && document.getElementById(scrollTarget);
-      scrollTo(0, t ? t.getBoundingClientRect().top + scrollY - 70 : 0);
+      const target = scrollTarget && document.getElementById(scrollTarget);
+      scrollTo(0, target ? target.getBoundingClientRect().top + scrollY - 70 : 0);
     }
     curView = view; ST && ST.refresh();
   };
@@ -507,12 +503,6 @@ function scrollFX() {
   G.fromTo('#art-said', { x: -40 }, { x: 40, ease: 'none', scrollTrigger: { trigger: '.people', start: 'top bottom', end: 'bottom top', scrub: true } });
   G.fromTo('#art-roman', { y: 30 }, { y: -50, ease: 'none', scrollTrigger: { trigger: '.people', start: 'top bottom', end: 'bottom top', scrub: true } });
   G.from('.trust > div', { y: 40, opacity: 0, stagger: 0.12, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.trust', start: 'top 88%' } });
-  // чек печатается сверху вниз
-  const rc = $('#receipt');
-  if (rc) {
-    G.fromTo(rc, { clipPath: 'inset(0% 0% 100% 0%)', y: -30 }, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1.8, ease: 'steps(14)', scrollTrigger: { trigger: rc, start: 'top 80%' } });
-    G.from($$('.ri,.rt', rc), { x: -16, opacity: 0, stagger: 0.09, duration: 0.5, ease: 'power2.out', delay: 0.3, scrollTrigger: { trigger: rc, start: 'top 80%' } });
-  }
   // строки лаборатории выезжают по очереди
   G.from('.lab-row', { x: -50, opacity: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '#labs', start: 'top 85%' } });
   // фишки формы появляются цепочкой

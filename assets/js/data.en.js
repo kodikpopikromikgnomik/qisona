@@ -157,6 +157,5 @@ window.QS_DATA_EN = {
     ['shugur', 'SHUGUR', 'Menswear, two stores: floor indicators “like in a lift” and a Yandex Maps route for each location.'],
     ['noble', 'Noble House', 'A renovation company: apartment inspection, estimate, renovation, cleaning and a cost calculator by floor area.'],
     ['shift', 'Shift Game Club', 'A concept site for a computer club: neon sign, seat booking and easter eggs. The data is fictional.']
-  ],
-  receipt: [['Website', 27000], ['Admin panel: texts, photos, hours, menu and prices', 10000], ['QR menu for guests', 5000], ['Tips: 4 QR codes and stands', 3000], ['NFC review tag', 1500], ['Yandex Maps and 2GIS', 10000], ['Domain and hosting for a year', 0]]
+  ]
 };
