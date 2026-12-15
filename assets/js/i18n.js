@@ -6,6 +6,7 @@
   if (!l) l = (navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en';
   const L = l === 'en' ? 'en' : 'ru';
   const EN = {
+    'Выберите витрину, чтобы открыть проект.': 'Select a storefront to explore the project.',
     "Услуги": "Services",
     "Продукты": "Products",
     "Сайты и CRM": "Websites and CRM",

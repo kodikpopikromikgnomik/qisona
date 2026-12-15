@@ -350,3 +350,40 @@ body.cur-on .cur,body.cur-on .cur-r{opacity:1}
 .q-page img{display:block;width:100%;max-height:58vh;object-fit:contain}
 .q-foot{border-top:1px solid var(--line);margin:7vh 0;padding-top:32px}.q-foot h2{margin-bottom:14px}
 @media(max-width:850px){.q-split{grid-template-columns:minmax(0,1fr)}.q-services{min-width:0}.q-page img{max-height:44vh}}
+/* QISONA · blue hour */
+body:has(#index:not([hidden])) .bar:not(.solid){color:#fff;--ink:#fff;--paper:#132041}
+.bar:not(.solid) .logo i{background:#ff9869;box-shadow:0 0 19px #ffae7880}
+.district{background:#0e1936;color:#fffbf6;isolation:isolate}
+.district .cv::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#07132e45,transparent 35%,transparent 73%,#080e20a6)}
+.district .hero-t{top:12%;text-shadow:0 2px 28px #10122555}
+.district .hero-t small{display:block;color:#ffcca7;font:600 11px/1.2 var(--text);letter-spacing:.2em;margin-bottom:14px}
+.district .hero-t h1{font-size:clamp(42px,min(5vw,7.3vh),90px);line-height:1.04;letter-spacing:-.055em}
+.district .hero-t p{color:#fff;margin-top:12px;font-size:clamp(14px,1.1vw,18px)}
+.district .shop-card,.district .rbtn{background:rgba(14,22,44,.85);backdrop-filter:blur(16px);color:#fff;border:1px solid #ffffff3d;box-shadow:0 14px 38px #0911282b;--mute:#ced5ea}
+.district .shop-card{width:min(440px,90%);border-radius:20px;gap:6px 12px}
+.district .shop-card small{letter-spacing:.1em;text-transform:uppercase;font-size:10px;color:#ffbe91}
+.district .shop-card .go{background:#fff5e8;color:#161827}
+.district .rbtn:hover,.district .go:hover{background:#ffb784;color:#101827}
+.district .street-nav{bottom:42px}
+@media(min-width:761px){.district .hero-t{display:grid;grid-template-columns:auto auto;align-items:end;column-gap:4vw}.district .hero-t small{grid-column:1/-1}.district .hero-t p{max-width:16em;padding-bottom:5px}}
+@media(max-width:760px){
+ .district .hero-t{position:absolute;inset:0 0 auto;padding:86px var(--gut) 0}
+ .district .hero-t h1{font-size:clamp(36px,10.6vw,52px)}
+ .district .hero-t small{font-size:9px;margin-bottom:10px}
+ .district .hero-t p{font-size:14px;margin-top:10px}
+ .district .cv{height:clamp(520px,calc(98svh - 126px),820px);margin:0}
+ .district .shop-card{margin:-6px auto 16px;padding:14px;min-height:108px;gap:5px 8px}
+ .district .shop-card .kd{font-size:12px}
+ .district .shop-card b{font-size:18px}
+ .district .go{font-size:13px;padding:0 13px}
+ .district .street-nav{bottom:14px;left:var(--gut);right:var(--gut);justify-content:space-between;pointer-events:none}
+ .district .street-nav button{pointer-events:auto}
+}
+.line{padding-top:.23em;margin-top:-.23em;padding-bottom:.18em;margin-bottom:-.18em}
+.line>span{display:block}
+.district .hero-t{max-width:92vw}
+@media(max-width:760px){.district .hero-t{max-width:100%;padding-top:76px}.district .hero-t h1{font-size:min(10vw,5.25svh)}.district .hero-t p{font-size:13px;margin-top:8px}.district .hero-t small{margin-bottom:8px}}
+.district .cv.still{background:url('../img/district.webp') 14% center/cover no-repeat;transition:background-position .55s ease}
+@media(min-width:761px){.district .hero-t{top:max(86px,11.5%)}}
+@media(max-height:700px) and (min-width:761px){.district .hero-t small{display:none}}
+@media(max-width:760px){:root:lang(en) .district .hero-t h1{font-size:min(9vw,5.25svh)}}

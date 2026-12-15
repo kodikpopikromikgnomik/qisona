@@ -172,9 +172,24 @@ try {
   });
 } catch (e) { console.warn(e); street = null; }
 if (!street) {
-  $('#snav').hidden = true;
-  $('#cv').insertAdjacentHTML('beforeend', `<div class="fallback">${D.cases.slice(0, 3).map(c => `<img src="assets/img/cover/${c.id}-s.jpg" alt="">`).join('')}</div>`);
-  let k = 0; $('#card-go').onclick = () => go(D.cases[0].id);
+  const cv = $('#cv');
+  cv.querySelector('canvas')?.remove();
+  cv.classList.add('still');
+  street = {sel:0,select(i) {
+    const n = D.cases.length;
+    this.sel = (i+n)%n;
+    cv.style.backgroundPosition = (14 + this.sel * 14.4)+'% center';
+    card(this.sel, true);
+  }};
+  street.select(0);
+  cv.addEventListener('click', e => {
+    if(e.target!==cv)return;
+    const rect=cv.getBoundingClientRect();
+    const centre=rect.width/2, step=rect.height*.22;
+    const offset=Math.max(0,rect.height*1500/852-rect.width)*(.5-(.14+street.sel*.144));
+    const i=Math.round((e.clientX-rect.left-centre-offset)/step+2.5);
+    if(i>=0 && i<D.cases.length && e.clientY-rect.top>rect.height*.36)go(D.cases[i].id);
+  });
 }
 $('#sprev').onclick = () => street && street.select(street.sel - 1);
 $('#snext').onclick = () => street && street.select(street.sel + 1);
