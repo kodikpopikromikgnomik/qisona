@@ -175,19 +175,27 @@ if (!street) {
   const cv = $('#cv');
   cv.querySelector('canvas')?.remove();
   cv.classList.add('still');
+  cv.style.backgroundImage="url('assets/img/district-7.webp')";
+  const centers=[.202,.292,.386,.489,.59,.703,.815];
+  const pan=()=>{
+    const overflow=Math.max(0,cv.clientHeight*2-cv.clientWidth);
+    const shift=Math.min(overflow,Math.max(0,centers[street.sel]*(cv.clientWidth+overflow)-cv.clientWidth/2));
+    cv.style.backgroundPosition=-shift+'px center';
+  };
+  new ResizeObserver(pan).observe(cv);
   street = {sel:0,select(i) {
     const n = D.cases.length;
     this.sel = (i+n)%n;
-    cv.style.backgroundPosition = (14 + this.sel * 14.4)+'% center';
+    pan();
     card(this.sel, true);
   }};
   street.select(0);
   cv.addEventListener('click', e => {
     if(e.target!==cv)return;
     const rect=cv.getBoundingClientRect();
-    const centre=rect.width/2, step=rect.height*.22;
-    const offset=Math.max(0,rect.height*1500/852-rect.width)*(.5-(.14+street.sel*.144));
-    const i=Math.round((e.clientX-rect.left-centre-offset)/step+2.5);
+    const width=Math.max(rect.width,rect.height*2);
+    const x=(e.clientX-rect.left-parseFloat(getComputedStyle(cv).backgroundPositionX))/width;
+    const i=centers.findIndex(v=>Math.abs(x-v)<.052);
     if(i>=0 && i<D.cases.length && e.clientY-rect.top>rect.height*.36)go(D.cases[i].id);
   });
 }
@@ -264,15 +272,17 @@ function demoHTML(c) {
 }
 function caseHTML(c) {
   const i = D.cases.indexOf(c), next = D.cases[(i + 1) % D.cases.length], lay = LAY[c.id] || 'lay-b';
-  const cover = `<div class="c-cover"><img src="assets/img/cover/${c.id}.jpg" alt="${LANG === 'en' ? '3D cover of ' + esc(c.n) + ' with the real screens' : '3D-обложка проекта ' + esc(c.n) + ' с настоящими экранами'}" width="1600" height="1200"></div>`;
+  const external = c.demo.type === 'external';
+  const visit = external ? `<a class="pill acc" style="margin-top:24px;background:#ff642c;color:#101214" href="${esc(c.demo.src)}" target="_blank" rel="noopener noreferrer">${LANG === 'en' ? 'Open TRAVION' : 'Открыть TRAVION'} ↗︎</a>` : '';
+  const cover = external ? `<a href="${esc(c.demo.src)}" target="_blank" rel="noopener noreferrer" class="c-cover" style="display:block;aspect-ratio:1.6;max-height:none"><img style="height:100%" src="${img(c.id)}" alt="TRAVION"></a>` : `<div class="c-cover"><img src="assets/img/cover/${c.id}.jpg" alt="${LANG === 'en' ? '3D cover of ' + esc(c.n) + ' with the real screens' : '3D-обложка проекта ' + esc(c.n) + ' с настоящими экранами'}" width="1600" height="1200"></div>`;
   return `<div class="wrap case-top ${lay}">
     <a class="back" href="#works" data-cur=""><i>←</i> ${t('Все работы')}</a>
-    <div class="c-head"><div><div class="c-kind">${esc(c.kind)}</div><h1 class="c-title" id="ctitle">${esc(c.n)}</h1><p class="c-lead">${esc(c.lead)}</p></div>${lay === 'lay-a' ? cover : ''}</div>
+    <div class="c-head"><div><div class="c-kind">${esc(c.kind)}</div><h1 class="c-title" id="ctitle">${esc(c.n)}</h1><p class="c-lead">${esc(c.lead)}</p>${visit}</div>${lay === 'lay-a' ? cover : ''}</div>
     ${lay !== 'lay-a' ? cover : ''}
     <div class="c-meta"><div><small>${t('Статус')}</small>${esc(c.status)}</div><div><small>${t('Роль')}</small>${esc(c.role)}</div><div><small>${t('Инструменты')}</small>${esc(c.stack.join(', '))}</div></div>
     <div class="c-facts">${c.facts.map(f => `<div><b data-count="${esc(f[0])}">${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
     <div class="c-two"><h3 data-rv="mask">${t('Задача')}</h3><div class="body" data-rv>${esc(c.problem)}</div></div>
-    <section class="demo">${demoHTML(c)}</section>
+    ${external ? '' : `<section class="demo">${demoHTML(c)}</section>`}
     <div class="c-two" style="display:block"><h3 data-rv="mask" style="margin-bottom:28px">${t('Архитектура')}</h3><div class="arch">${c.arch.map(a => `<div data-rv><b>${esc(a[0])}</b><p>${esc(a[1])}</p></div>`).join('')}</div></div>
     <div class="c-two"><h3 data-rv="mask">${t('Решения')}</h3><div class="dec">${c.decisions.map(d => `<p data-rv>${esc(d)}</p>`).join('')}</div></div>
     <div class="c-two"><h3 data-rv="mask">${t('Результат')}</h3><div class="body"><p data-rv>${esc(c.result)}</p><div class="stack" style="margin-top:26px">${c.stack.map(s => `<span>${esc(s)}</span>`).join('')}</div></div></div>
@@ -374,7 +384,7 @@ function caseAnim(root) {
   G.from($$('.c-kind,.c-lead,.back', root), { y: 24, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', delay: 0.35 });
   const cov = $('.c-cover', root);
   G.from(cov, { clipPath: 'inset(18% 10% 18% 10% round 28px)', duration: 1.5, ease: 'expo.inOut', delay: 0.2 });
-  caseTriggers.push(G.to($('.c-cover img', root), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: cov, start: 'top bottom', end: 'bottom top', scrub: true } }).scrollTrigger);
+  if (!cov.matches('a')) caseTriggers.push(G.to($('.c-cover img', root), { yPercent: -12, ease: 'none', scrollTrigger: { trigger: cov, start: 'top bottom', end: 'bottom top', scrub: true } }).scrollTrigger);
   reveals(root); counters(root);
   const sh = $$('.shots', root);
   sh.forEach(s => caseTriggers.push(G.fromTo(s, { x: 140 }, { x: -60, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: 0.6 } }).scrollTrigger));
@@ -529,3 +539,4 @@ reveals(document); rowsIn(); counters($('#arena')); counters($('#team')); scroll
 route(true);
 if (location.hash && !location.hash.startsWith('#case-')) { const t = document.getElementById(location.hash.slice(1)); t && setTimeout(() => t.scrollIntoView(), 60); }
 }
+

@@ -1,4 +1,4 @@
-/* 3D-улица: шесть витрин = шесть проектов. В окнах — снимки настоящих интерфейсов.
+/* 3D-улица: витрины проектов. В окнах — снимки настоящих интерфейсов.
    Рендер только по требованию: пока что-то движется или недавно был ввод. */
 (function () {
   const QSStreet = {};
@@ -175,6 +175,48 @@
 
     // ---------- шесть заведений ----------
     const STYLES = {
+      travion(g,i,c) {
+        const wall=mat('#536073'), steel=metal('#485465'), black=mat('#141c2b');
+        const orange=emi('#ff591b',.18,.54), light=emi('#fff2ce',1,3);
+        addBody(g,i,3.16,wall,'#303949',3.3);
+        const arch=new T.Shape();
+        arch.moveTo(-1.33,0);arch.bezierCurveTo(-1.33,1.05,1.33,1.05,1.33,0);
+        profile(g,arch,steel,3.29,3.53,.18);
+        for(const z of [.21,-.97,-2.14,-3.35]){
+          const rail=new T.Mesh(new T.TubeGeometry(new T.CubicBezierCurve3(
+            new T.Vector3(-1.33,3.29,z),new T.Vector3(-1.33,4.34,z),
+            new T.Vector3(1.33,4.34,z),new T.Vector3(1.33,3.29,z)),24,.038,6),z>0?orange:steel);
+          g.add(rail);
+        }
+        for(let x=-1.2;x<=1.21;x+=.15)g.add(box(.032,3.15,.06,steel,x,1.58,.015));
+        g.add(box(2.36,2.38,.1,black,0,1.31,.1),box(2.42,.09,.43,orange,0,2.55,.19));
+        for(let j=0;j<4;j++)g.add(box(2.2,.105,.08,wall,0,2.4-j*.12,.17));
+        signAt(g,i,c,{y:2.94,z:.13,w:2.36,bg:'#111824',fg:'#ffffff'});
+        const truck=new T.Group();g.add(truck);truck.rotation.y=-.31;truck.position.set(.32,SW,.18);
+        const part=(w,h,d,m,x,y,z)=>truck.add(box(w,h,d,m,x,y,z));
+        part(1,.16,2.93,black,0,.37,1.45);
+        part(1.21,1.31,1.85,paint,0,1.13,.91);
+        part(1.22,.13,1.85,orange,0,.57,.91);
+        part(1.18,1.36,.91,orange,0,.99,2.41);
+        part(1.1,.19,.77,orange,0,1.72,2.38);
+        part(1.1,.55,.05,black,0,1.25,2.87);
+        part(1.19,.13,.09,steel,0,.35,2.89);
+        for(let j=0;j<4;j++)part(.71,.062,.07,black,0,.51+j*.1,2.87);
+        for(const s of [-1,1]){
+          g.add(box(.09,2.32,.11,orange,s*1.14,1.31,.17),box(.11,.07,.08,light,s*.92,2.48,.24));
+          part(.04,.53,.58,black,s*.59,1.25,2.53);
+          part(.11,.27,.12,steel,s*.68,1.25,2.77);
+          part(.19,.11,.08,light,s*.47,.52,2.88);
+          const logo=plane(1.55,.32,new T.MeshBasicMaterial({map:textTex('TRAVION','#182031','#ffffff',512,106)}),s*.61,1.17,.92,s*Math.PI/2);
+          truck.add(logo);
+          for(const z of [.36,.86,1.68,2.53]){
+            for(const [r,x,m] of [[.228,.55,black],[.115,.65,paint]]){
+              const wheel=cyl(r,r,.16,m,s*x,.23,z);wheel.rotation.z=Math.PI/2;truck.add(wheel);
+            }
+          }
+        }
+      },
+
       // Хинкальная — грузинский ресторан: штукатурка, каменный цоколь, резной тбилисский балкон, терраса
       salamuri(g, i, c) {
         const H = 4.2;
@@ -507,7 +549,7 @@
         treeParts[i%3?1:2].push(leaf.setPosition(x+Math.cos(a)*r,h*(i===7?.89:.59+i*.036),z+Math.sin(a)*r));
       }
     }
-    [-14,-11.9,-9.6,9.7,11.9,14].forEach((x,i)=>tree(x,.5,3.4+(i%3)*.65));
+    [-14,-11.9,-10.55,10.65,11.9,14].forEach((x,i)=>tree(x,.5,3.4+(i%3)*.65));
     for(let i=-5;i<=5;i++)tree(i*2.7,-4.7,2.65+rng()*1.75);
     const leaves = new T.IcosahedronGeometry(1,1);
     treeParts.forEach((parts,i)=>{
@@ -519,7 +561,7 @@
     // Ground floor shadows keep the façades connected to the paving.
     cases.forEach((c,i)=>{
       const g=new T.Group();g.position.x=(i-(cases.length-1)/2)*GAP;g.userData.i=i;
-      (STYLES[c.id]||generic)(g,i,c);roof(g,i);
+      (STYLES[c.id]||generic)(g,i,c);if(c.id!=='travion')roof(g,i);
       const shade=plane(3.7,1.65,new T.MeshBasicMaterial({map:haloTex,color:0x101020,opacity:.83,transparent:true,depthWrite:false}),0,.134,.21);
       shade.rotation.x=-Math.PI/2;g.add(shade);
       glows.push(pool(g,0,.143,1.01,3.65,3.5,0xffac55,.28));
@@ -527,8 +569,8 @@
       g.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.userData.i=i;});
       scene.add(g);groups.push(g);
     });
-    for(let i=0;i<=6;i++){
-      const x=(i-3)*GAP,z=2.58;
+    for(let i=0;i<=cases.length;i++){
+      const x=(i-cases.length/2)*GAP,z=2.58;
       const post=new T.Group();post.position.set(x,0,z);scene.add(post);
       post.add(cyl(.026,.05,2.05,iron,0,1.13,0,10),cyl(.075,.105,.3,iron,0,.27,0,10));
       post.add(cyl(.15,.09,.075,iron,0,2.16,0,8),cyl(.13,.095,.285,warm,0,2.335,0,8),cyl(.035,.19,.12,iron,0,2.53,0,8),ball(.044,trim,0,2.62,0));
@@ -558,9 +600,10 @@
       const x = groups[sel].position.x;
       if (n) { tgt.set(x - 0.19 - sp * 1.2, 3.91, 0); pos.set(x + 1.48 - px * 0.6 - sp * 3, 7.38 + py * 0.3 + sp * 3.5, 14.55 - zoom * 4.5 - sp * 1.5); }
       else {
-        const k = Math.max(.085,1.08-cam.aspect*.61);
+        const k = Math.min(1,Math.max(.18,1.24-cam.aspect*.61));
         tgt.set(x * k + .22 - sp * 3.2, 4.48 - sp * 1.6, -0.3);
         pos.set(x * k + 4.25 - px * 1.6 - sp * 7.5, 7.7 + py * 0.9 + sp * 6.5, 24.65 - zoom * 9 - sp * 4);
+        if(cases[sel].id==="travion"){tgt.y-=1.12;pos.y-=1.12;tgt.x+=.7;pos.x+=.7;}
         if (zoom) { tgt.lerp(new T.Vector3(x, 1.2, 0), zoom); pos.lerp(new T.Vector3(x + 0.6, 1.6, 5.2), zoom * 0.9); }
       }
       if (n && zoom) { tgt.lerp(new T.Vector3(x, 1.1, 0), zoom); }
@@ -640,3 +683,4 @@
   };
   window.QSStreet = QSStreet;
 })();
+
