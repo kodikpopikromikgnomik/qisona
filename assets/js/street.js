@@ -9,7 +9,9 @@
     try { R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
     if (!R.getContext()) return null;
     const narrow = () => el.clientWidth <= 760;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let reduce = motion.matches;
+    motion.addEventListener('change',e=>{reduce=e.matches;need()});
     R.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow() ? 1.5 : 1.75));
     R.outputEncoding = T.sRGBEncoding;
     R.toneMapping = T.ACESFilmicToneMapping;
@@ -132,7 +134,7 @@
       const frameM = mat(o.frame || '#1c1c1f', { roughness: 0.5, metalness: 0.3 });
       if (o.frameBox !== false) g.add(box(W - 0.24, 2.05, 0.1, frameM, 0, 1.08, 0.02));
       const wm = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-      const win = plane(ww, wh, wm, wx, wy, 0.075); win.userData.i = i; g.add(win); wins.push(wm);
+      const win = plane(ww, wh, wm, wx, wy, 0.075); win.userData.i = i; g.add(win); wins[i]=wm;
       tl.load(c.win, t => { t.encoding = T.sRGBEncoding; t.anisotropy = maxAniso; fit(t, ww / wh); wm.map = t; wm.needsUpdate = true; need(); });
       g.add(plane(ww, wh, new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0.9 }), wx, wy, 0.085));
       const dx = o.dx ?? 0.83, dw = o.dw || 0.56, dh = o.dh || 1.66;
@@ -424,7 +426,7 @@
       const rnd = randomStream(21);
       const sky=ctex(w,h,(x)=>{
         const grad=x.createLinearGradient(0,0,0,h);
-        [[0,'#0e1936'],[.18,'#273b69'],[.33,'#696796'],[.46,'#db9292'],[.56,'#ffb683'],[.71,'#594661'],[1,'#192334']].forEach(([a,b])=>grad.addColorStop(a,b));
+        [[0,'#111923'],[.18,'#25364a'],[.33,'#45586b'],[.46,'#876f67'],[.56,'#da9e70'],[.71,'#3a4551'],[1,'#192334']].forEach(([a,b])=>grad.addColorStop(a,b));
         x.fillStyle=grad;x.fillRect(0,0,w,h);
         const mx=w*.81,my=h*(ratio<1?.184:.225);
         let bloom=x.createRadialGradient(mx,my,12,mx,my,220);
@@ -446,7 +448,7 @@
           while(left<w) {
             const width=22+Math.floor(rnd()*74),base=h*(.51+.048*k);
             const top=base-(rnd()**2)*h*.16-18;
-            x.fillStyle=['#7b617986','#584f6be6','#33364f'][k];
+            x.fillStyle=['#425261ac','#283745e6','#232c36'][k];
             x.fillRect(left,top,width,h-top);
             if(rnd()<.56)x.fillRect(left+width*.22,top-12,width*.48,15);
             if(rnd()<.2)x.fillRect(left+width*.55,top-42,2,43);
@@ -527,7 +529,7 @@
     // Asphalt, curb paint, crosswalk and pools of reflected shop light.
     const rng=randomStream(31);
     const asphalt=ctex(512,512,(ctx,w,h)=>{
-      ctx.fillStyle='#343849';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#2f3640';ctx.fillRect(0,0,w,h);
       for(let i=0;i<31000;i++){
         ctx.fillStyle=rng()>.5?'#b4c6f02a':'#0b0c1a55';
         ctx.fillRect(rng()*w,rng()*h,1+rng()*4,1);
@@ -549,7 +551,7 @@
         treeParts[i%3?1:2].push(leaf.setPosition(x+Math.cos(a)*r,h*(i===7?.89:.59+i*.036),z+Math.sin(a)*r));
       }
     }
-    [-14,-11.9,-10.55,10.65,11.9,14].forEach((x,i)=>tree(x,.5,3.4+(i%3)*.65));
+    [-15,-13.3,-11.9,11.95,13.3,15].forEach((x,i)=>tree(x,.5,3.4+(i%3)*.65));
     for(let i=-5;i<=5;i++)tree(i*2.7,-4.7,2.65+rng()*1.75);
     const leaves = new T.IcosahedronGeometry(1,1);
     treeParts.forEach((parts,i)=>{
@@ -575,38 +577,38 @@
       post.add(cyl(.026,.05,2.05,iron,0,1.13,0,10),cyl(.075,.105,.3,iron,0,.27,0,10));
       post.add(cyl(.15,.09,.075,iron,0,2.16,0,8),cyl(.13,.095,.285,warm,0,2.335,0,8),cyl(.035,.19,.12,iron,0,2.53,0,8),ball(.044,trim,0,2.62,0));
       lantern(post,0,2.32,.15,1.12);
-      pool(post,0,.145,0,2.4,2.4,0xffb873,.49);
+      pool(post,0,.145,0,2.4,2.4,0xffb873,.31);
       pool(post,0,.023,2.17,.71,3.8,0xffb869,.24);
     }
     // Warm shopfronts against the blue-hour skyline.
     const night=true;
-    scene.fog=new T.FogExp2(0x756689,.006);
-    hemi.color.set(0xc9d9ff);hemi.groundColor.set(0xffbb99);hemi.intensity=.38;
-    sun.color.set(0xffc694);sun.intensity=.66;
-    const rim=new T.DirectionalLight(0x95affe,.39);rim.position.set(6,7,-4);scene.add(rim);
-    groundM.color.set(0xffffff);walkM.color.set('#89818b');curbM.color.set('#bcafb0');tileM.color.set('#544e62');
+    scene.fog=new T.FogExp2(0x273646,.006);
+    hemi.color.set(0xc2d7ee);hemi.groundColor.set(0xcfbfa9);hemi.intensity=.17;
+    sun.color.set(0xb7d2ef);sun.intensity=.2;
+    const rim=new T.DirectionalLight(0xa9c8ea,.16);rim.position.set(6,7,-4);scene.add(rim);
+    groundM.color.set(0xffffff);walkM.color.set('#727983');curbM.color.set('#a7aaaf');tileM.color.set('#4d5663');
     uppers.forEach((m,i)=>{m.emissiveIntensity=i===1?.36:.86});
     nightE.forEach(([m,d,n])=>m.emissiveIntensity=n);
     nightB.forEach(([m,d,n])=>m.opacity=n);
     wins.forEach(m=>m.color.setScalar(.85));
-    R.toneMappingExposure=.86;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+    R.toneMappingExposure=.66;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
     if (document.fonts && document.fonts.load) document.fonts.load('700 60px Geologica').then(() => { signs.forEach(s => s.map.userData.draw()); redraws.forEach(t => t.userData.redraw()); need(); }).catch(() => {});
 
     // camera rig
     const tgt = new T.Vector3(), pos = new T.Vector3(), curT = new T.Vector3(), curP = new T.Vector3();
-    let sel = 0, hover = -1, px = 0, py = 0, zoom = 0, sp = 0;
+    let sel = 0, hover = -1, zoom = 0, travel = null;
+    const accent = new T.PointLight(0xffcb8b, 1.15, 4.1, 2);
+    scene.add(accent);
     function rig() {
       const n = narrow();
       const x = groups[sel].position.x;
-      if (n) { tgt.set(x - 0.19 - sp * 1.2, 3.91, 0); pos.set(x + 1.48 - px * 0.6 - sp * 3, 7.38 + py * 0.3 + sp * 3.5, 14.55 - zoom * 4.5 - sp * 1.5); }
-      else {
-        const k = Math.min(1,Math.max(.18,1.24-cam.aspect*.61));
-        tgt.set(x * k + .22 - sp * 3.2, 4.48 - sp * 1.6, -0.3);
-        pos.set(x * k + 4.25 - px * 1.6 - sp * 7.5, 7.7 + py * 0.9 + sp * 6.5, 24.65 - zoom * 9 - sp * 4);
-        if(cases[sel].id==="travion"){tgt.y-=1.12;pos.y-=1.12;tgt.x+=.7;pos.x+=.7;}
-        if (zoom) { tgt.lerp(new T.Vector3(x, 1.2, 0), zoom); pos.lerp(new T.Vector3(x + 0.6, 1.6, 5.2), zoom * 0.9); }
+      const offset = n ? 0 : T.MathUtils.clamp(x * .33,-2.5,2.5);
+      tgt.set(x-offset, n ? 2.55 : 2.65, 0);
+      pos.set(x-offset+(n ? 1.15 : 2.5), n ? 4.6 : 5.25, n ? 8.3 : 15.1);
+      if (zoom) {
+        tgt.lerp(new T.Vector3(x-.24,1.35,0),zoom);
+        pos.lerp(new T.Vector3(x+.22,1.72,4.6),zoom);
       }
-      if (n && zoom) { tgt.lerp(new T.Vector3(x, 1.1, 0), zoom); }
     }
     rig(); curT.copy(tgt); curP.copy(pos);
     let firstSize=true;
@@ -629,36 +631,39 @@
     }
     let downX = 0, downT = 0;
     R.domElement.addEventListener('pointermove', e => {
-      const r = R.domElement.getBoundingClientRect();
-      px = (e.clientX - r.left) / r.width - 0.5; py = (e.clientY - r.top) / r.height - 0.5;
+
       if (e.pointerType === 'mouse') {
         const h = pick(e);
-        if (h !== hover) { hover = h; cb.onHover && cb.onHover(h); if (h >= 0 && !narrow() && cam.aspect>1.45 && h!==sel) select(h, true); }
+        if (h !== hover) { hover = h; cb.onHover && cb.onHover(h); }
       }
       rig(); need();
     });
-    R.domElement.addEventListener('pointerleave', () => { px = py = 0; if (hover !== -1) { hover = -1; cb.onHover && cb.onHover(-1); } rig(); need(); });
+    R.domElement.addEventListener('pointerleave', () => { if (hover !== -1) { hover = -1; cb.onHover && cb.onHover(-1); } rig(); need(); });
     R.domElement.addEventListener('pointerdown', e => { downX = e.clientX; downT = performance.now(); });
     R.domElement.addEventListener('pointerup', e => {
       const dx = e.clientX - downX;
       if (Math.abs(dx) > 40 && e.pointerType !== 'mouse') { select(sel + (dx < 0 ? 1 : -1)); return; }
       if (performance.now() - downT > 600) return;
       const h = pick(e);
-      if (h >= 0) { if (h !== sel) select(h); open(h); }
+      if (h >= 0) { if (h !== sel) select(h); else open(h); }
     });
 
     function select(i, quiet) {
+      if (opening) return;
+      travel = quiet || reduce ? null : { start: performance.now(), fromP: curP.clone(), fromT: curT.clone() };
       sel = (i + groups.length) % groups.length; rig(); need();
       if (!quiet) cb.onSelect && cb.onSelect(sel);
       else cb.onSelect && cb.onSelect(sel, true);
     }
     let opening = false;
     function open(i) {
-      if (opening) return; opening = true;
-      const t0 = performance.now(), dur = reduce ? 1 : 620;
+      if (opening) return;
+      if (reduce || narrow()) { cb.onOpen(i); return; }
+      opening = true; travel=null;
+      const t0 = performance.now(), dur = 430;
       const step = now => {
         const k = Math.min(1, (now - t0) / dur); zoom = k * k * (3 - 2 * k); rig(); need();
-        if (k < 1) requestAnimationFrame(step); else { cb.onOpen && cb.onOpen(i); setTimeout(() => { zoom = 0; opening = false; rig(); curT.copy(tgt); curP.copy(pos); need(); }, 900); }
+        if (k < 1) requestAnimationFrame(step); else { cb.onOpen && cb.onOpen(i); zoom = 0; opening = false; rig(); curT.copy(tgt); curP.copy(pos); need(); }
       };
       requestAnimationFrame(step);
     }
@@ -667,19 +672,28 @@
     function need() { last = performance.now(); if (!raf && visible) raf = requestAnimationFrame(frame); }
     function frame(now) {
       raf = 0;
-      const a = reduce ? 1 : 0.075;
-      curT.lerp(tgt, a); curP.lerp(pos, a);
+      if (travel && !reduce) {
+        const k = T.MathUtils.clamp((now - travel.start) / 460, 0, 1);
+        const a = k*k*(3-2*k);
+        curT.lerpVectors(travel.fromT,tgt,a);
+        curP.lerpVectors(travel.fromP,pos,a);
+        if(k===1) travel=null;
+      } else {
+        curT.copy(tgt); curP.copy(pos);
+      }
+      accent.position.set(groups[sel].position.x,2.1,1.45);
+      wins.forEach((m,i)=>m.color.setScalar(i===sel ? 1 : .53));
       cam.position.copy(curP); cam.lookAt(curT);
-      glows.forEach((m, i) => { const to = (i === sel || i === hover) ? (night ? 0.59 : 0.22) : 0.18; m.opacity += (to - m.opacity) * (reduce ? 1 : .15); });
-      signs.forEach((m, i) => { const to = (i === sel || i === hover) ? 1.0 : (night ? 0.9 : 0.86); m.color.setScalar(m.color.r + (to - m.color.r) * (reduce ? 1 : .2)); });
+      glows.forEach((m, i) => { const to = (i === sel) ? (night ? 0.59 : 0.22) : 0.18; m.opacity += (to - m.opacity) * (reduce ? 1 : .15); });
+      signs.forEach((m, i) => { const to = (i === sel) ? 1.0 : (night ? 0.7 : 0.66); m.color.setScalar(m.color.r + (to - m.color.r) * (reduce ? 1 : .2)); });
       spin.forEach(p => { p.rotation.y += reduce ? 0 : 0.03; });
       R.render(scene, cam);
-      const moving = curP.distanceTo(pos) > 0.002 || curT.distanceTo(tgt) > 0.002;
+      const moving = !!travel || curP.distanceTo(pos) > 0.002 || curT.distanceTo(tgt) > 0.002;
       if (visible && (moving || (!reduce && now - last < 500))) raf = requestAnimationFrame(frame);
     }
     new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) need(); }).observe(el);
     size(); need();
-    return { select, open, scroll(v) { if (Math.abs(v - sp) < 0.002) return; sp = v; rig(); need(); }, get sel() { return sel; } };
+    return { select, open, get sel() { return sel; } };
   };
   window.QSStreet = QSStreet;
 })();

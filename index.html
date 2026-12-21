@@ -1,174 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QISONA — работы</title>
-<meta name="description" content="QISONA разрабатывает сайты, CRM и Telegram Mini Apps. Изучите проекты, скачайте портфолио или пришлите техническое задание.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f2eee7">
+<title>QISONA — сайты и CRM для бизнеса</title>
+<meta name="description" content="Роман Летодиани разрабатывает сайты, CRM и Telegram Mini Apps. Проекты QISONA с живыми демо и примерами интерфейсов.">
+<meta name="theme-color" content="#F3F0EA">
 <meta property="og:type" content="website">
-<meta property="og:title" content="QISONA — сайты, CRM и QR-системы для бизнеса">
-<meta property="og:description" content="Реальные проекты с живыми демо: QR-меню, CRM, NFC-отзывы, Telegram-системы. С 2021 года, по договору.">
+<meta property="og:title" content="QISONA — сайты и CRM для бизнеса">
+<meta property="og:description" content="QR-меню, онлайн-запись и логистические заявки. Посмотрите, как работают проекты QISONA.">
 <meta property="og:image" content="https://kodikpopikromikgnomik.github.io/qisona/assets/img/og.jpg">
 <meta property="og:url" content="https://kodikpopikromikgnomik.github.io/qisona/">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://kodikpopikromikgnomik.github.io/qisona/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;500;600;700;800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=4">
-<link rel="stylesheet" href="assets/css/os.css?v=1">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="assets/fonts/geologica-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
-<div class="prog" id="prog"></div>
-<header class="bar" id="bar">
-  <a class="logo" href="#top" data-home><i></i>QISONA</a>
-  <nav aria-label="Разделы"><a href="#works" data-home>Работы</a><a href="#auto" data-home>Продукты</a><a href="#team" data-home>Команда</a><a href="#lab" data-home>Лаборатория</a><a href="#business" data-home>Услуги</a><a href="#contact" data-home>Контакты</a></nav>
-  <button class="lang" id="lang" type="button">EN</button>
-  <a class="pill" href="https://t.me/QisonaRRL" target="_blank" rel="noopener" data-mag><span class="lg">Написать в Telegram</span><span class="sm">Telegram</span></a>
+<body id="top">
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="send" viewBox="0 0 24 24"><path d="M21 3 3 10.4l7.2 3.2L14 21zM10.2 13.6 21 3"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+  <symbol id="outward" viewBox="0 0 24 24"><path d="M5.5 18.5 18 6M6.5 6H18v11.5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+</svg>
+<header>
+ <div class="wrap bar">
+  <a class="logo" href="#top">QISONA</a>
+  <nav id="nav" aria-label="Разделы">
+   <a href="#works">Работы</a><a href="#business">Услуги</a><a href="#team" data-en="About me">Обо мне</a>
+   <a class="mobile" href="https://t.me/QisonaRRL" target="_blank" rel="noopener"><svg><use href="#send"/></svg><span>Написать в Telegram</span></a>
+  </nav>
+  <button id="lang" aria-label="English"><strong>RU</strong> / EN</button>
+  <a class="btn dark" aria-label="Написать в Telegram" href="https://t.me/QisonaRRL" target="_blank" rel="noopener"><svg><use href="#send"/></svg><span>Написать в Telegram</span></a>
+  <button class="mobile" id="hamb" aria-label="Меню" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
+ </div>
 </header>
-
-<main id="index">
-  <section class="hero district" id="top" aria-label="Улица проектов">
-    <div class="hero-t"><small>QISONA  /  DIGITAL STUDIO</small>
-      <h1><span class="line"><span>Сайты и CRM</span></span><span class="line"><span>для бизнеса</span></span></h1>
-      <p>Выберите витрину, чтобы открыть проект.</p>
-    </div>
-    <div class="cv" id="cv"><div class="street-nav" id="snav"><button class="rbtn" id="sprev" aria-label="Предыдущая витрина">←</button><button class="rbtn" id="snext" aria-label="Следующая витрина">→</button></div></div>
-    <aside class="shop-card" id="card" aria-live="polite">
-      <small id="card-n">Витрина 1 из 7</small>
-      <b id="card-t">«Саламури»</b>
-      <span class="kd" id="card-k">Хинкальная · ТЦ «Город», Москва</span>
-      <button class="pill acc go" id="card-go" data-mag><span>Открыть кейс</span></button>
-    </aside>
-  </section>
-
-  <section class="sec" id="works">
-    <div class="wrap">
-      <div class="sec-h"><h2 data-rv="mask">Работы</h2><p data-rv>Выберите проект, чтобы посмотреть интерфейс и разобраться, как он работает. В карточках указано, где доступно демо, а где — снимки экранов.</p></div>
-      <div class="works" id="rows"></div><div class="q-links"><a class="q-link" href="QISONA.pdf" download>Скачать портфолио ↓</a><a class="q-link" href="#business">Обсудить ТЗ ↗</a></div>
-    </div>
-  </section>
-
-
-  <div class="ticker" aria-hidden="true"><div class="tk" id="tk"><span>Сайты</span><i></i><span>CRM-системы</span><i></i><span>QR-меню</span><i></i><span>NFC-отзывы</span><i></i><span>Telegram-боты</span><i></i><span>Онлайн-запись</span><i></i><span>Учёт и отчёты</span><i></i><span>3D-визуал</span><i></i></div></div>
-
-  <section class="sec team" id="team">
-    <div class="wrap">
-      <div class="sec-h"><h2 data-rv="mask">Команда</h2><p data-rv>Делаем сайты и цифровые системы для бизнеса с 2021 года. Работаем по договору, встречаемся лично или созваниваемся.</p></div>
-      <div class="people">
-        <article class="person" data-tilt style="--pc:#2a3bff">
-          <div class="ph-art" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" id="art-said"></svg><b>СИ</b></div>
-          <div class="p-tx"><h3>Саид Измайлов</h3><span>Стилист</span></div>
-        </article>
-        <article class="person" data-tilt style="--pc:#ff5a36">
-          <div class="ph-art" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" id="art-roman"></svg><b>РЛ</b></div>
-          <div class="p-tx"><h3>Роман Летодиани</h3><span>Программист</span></div>
-        </article>
-      </div>
-      <div class="trust">
-        <div><b data-count="2021">2021</b><span>занимаемся сайтами и системами для бизнеса</span></div>
-        <div><b>Договор</b><span>фиксируем этапы, сроки и критерии приёмки</span></div>
-        <div><b>Демо</b><span>показываем рабочую версию до запуска, а не картинку</span></div>
-      </div>
-      <div class="meet">
-        <div class="meet-t">
-          <h3 data-rv="mask">Встретимся лично</h3>
-          <p data-rv>Приедем в Москве и в Подмосковье — до 15–20 км от МКАДа. Покажем демо на месте, обсудим задачу и подпишем договор. Дальше можно работать удалённо.</p>
-          <div class="legend" data-rv><span><i class="lg1"></i>Москва в пределах МКАД</span><span><i class="lg2"></i>Область до 15–20 км от МКАДа</span></div>
-        </div>
-        <div class="meet-map" data-rv><svg id="mkad" viewBox="0 0 600 560" role="img" aria-label="Схема: зона личных встреч — Москва и область до 15–20 км от МКАДа"></svg></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec q-auto" id="auto"><div class="wrap q-split">
-<div><small>Собственный продукт · локальная версия</small>
-<h2>AutoService OS</h2><p>Клиент выбирает время в Telegram. Администратор видит запись в CRM и распределяет машины по боксам. Мастер находит историю визитов в карточке автомобиля.</p>
-<a class="q-link" href="https://t.me/QisonaRRL?text=AutoService%20OS%20%E2%80%94%20demo">Запросить показ в Telegram ↗</a></div>
-<div class="os-gallery"></div></div></section>
-  <section class="sec arena" id="arena">
-    <div class="wrap grid">
-      <div>
-        <div class="kd" data-rv>Собственный продукт · Telegram Mini App</div>
-        <h2 data-rv="mask">Экзамен-Арена</h2>
-        <p class="lead" data-rv id="ar-lead"></p>
-        <p class="stt" data-rv id="ar-st"></p>
-        <div class="nums" id="ar-nums"></div>
-      </div>
-      <div data-rv>
-        <div class="map" id="map" role="group" aria-label="Архитектура: нажмите на модуль"></div>
-        <div class="mod-info" id="mod-info" aria-live="polite"></div>
-        <p class="note" id="ar-note"></p>
-      </div>
-    </div>
-    <div class="wrap"><div class="ar-shots" id="ar-shots" data-cur="Листать" tabindex="0" aria-label="Экраны Экзамен-Арены"></div></div>
-  </section>
-
-  <section class="sec" id="lab">
-    <div class="wrap">
-      <div class="sec-h"><h2 data-rv="mask">Лаборатория</h2><p data-rv>То, что делаем для себя: агенты, автоматизация и эксперименты, из которых потом вырастают клиентские решения.</p></div>
-      <div id="labs"></div>
-    </div>
-  </section>
-
-  <section class="sec" id="more" style="padding-top:0">
-    <div class="wrap"><div class="sec-h"><h2 data-rv="mask" style="font-size:clamp(34px,4.4vw,64px)">Сайты и концепты</h2><div class="rail-ctl"><button class="rbtn" id="rprev" aria-label="Назад">←</button><button class="rbtn" id="rnext" aria-label="Вперёд">→</button></div></div></div>
-    <div class="rail-wrap"><div class="rail" id="rail" tabindex="0" aria-label="Галерея сайтов"></div></div>
-  </section>
-
-  <section class="sec business" id="business" style="background:var(--paper2)">
-    <div class="wrap grid">
-      <div class="txt">
-        <h2 data-rv="mask">Для компаний</h2>
-        <p data-rv>Пришлите ТЗ или опишите задачу. Роман Летодиани работает по договору как самозанятый и выдаёт чек. Сроки согласуем после разбора требований и интеграций.</p>
-        <div class="steps" data-rv>
-          <div><b>Разговор</b><span>Что продаёте, кому и что должно работать с первого дня.</span></div>
-          <div><b>Демо</b><span>Показываем рабочее демо в вашем стиле, а не картинку.</span></div>
-          <div><b>Сборка</b><span>Сайт, админка, Telegram, карты, QR и NFC.</span></div>
-          <div><b>Запуск</b><span>Домен, хостинг, обучение: дальше вы меняете контент сами.</span></div>
-        </div>
-        <p data-rv style="font-size:15px">Мы пишем код с помощью ИИ-инструментов: так быстрее. Архитектура, проверка в браузере и ответственность за запуск остаются на нас.</p>
-      </div>
-      <div class="q-services"><a href="web.html"><b>Сайты и каталоги<i aria-hidden="true"> ↗</i></b><span>От подбора товара до заявки в Telegram.</span></a><a href="crm.html"><b>CRM и автоматизация<i aria-hidden="true"> ↗</i></b><span>Запись, история визитов и отчёты для команды.</span></a><a href="telegram.html"><b>Telegram Mini Apps<i aria-hidden="true"> ↗</i></b><span>Личные кабинеты и интерактивные сценарии.</span></a><p>Технологии проектов</p><span>HTML · CSS · JavaScript · Three.js · Telegram · Google Sheets · QR · NFC</span><div class="q-links"><a class="q-link" href="mailto:qisonaletodiani@gmail.com?subject=QISONA">Прислать ТЗ ↗</a><a class="q-link" href="QISONA.pdf" download>Скачать портфолио ↓</a></div></div>
-    </div>
-  </section>
-
-  <section class="sec contact" id="contact">
-    <div class="wrap grid">
-      <div class="txt"><h2 data-rv="mask">Расскажите о бизнесе</h2><p data-rv>Отметьте, что нужно, и отправьте заявку в Telegram одной кнопкой. Или напишите напрямую.</p>
-        <ul class="cts" data-rv>
-          <li><small>Telegram</small><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener" data-cur="Написать">@QisonaRRL</a></li>
-          <li><small>Почта</small><a href="mailto:qisonaletodiani@gmail.com" data-cur="Написать">qisonaletodiani@gmail.com</a></li>
-        </ul></div>
-      <form class="form" id="brief" data-rv>
+<main id="index" class="wrap">
+ <section class="hero grid">
+  <div class="intro">
+   <h1 data-en="Websites and CRM that simplify daily operations">Сайты и CRM, которые упрощают работу бизнеса</h1>
+   <p data-en="Customers book a visit or submit a request online. Your team sees it in the CRM.">Клиент записывается или оформляет заявку онлайн. Команда видит её в CRM.</p>
+   <div class="actions">
+    <a class="btn primary" href="#works"><span data-en="View projects">Смотреть проекты</span><svg class="down"><use href="#arrow"/></svg></a>
+    <a class="btn" href="https://t.me/QisonaRRL" target="_blank" rel="noopener"><svg><use href="#send"/></svg><span>Написать в Telegram</span></a>
+   </div>
+  </div>
+  <a href="#case-salamuri" class="store" id="store">
+   <div class="model">
+    <img class="facade" fetchpriority="high" src="assets/img/facade.webp" width="1402" height="1122" alt="">
+    <span class="phone"><img src="assets/img/shot/s-menu.jpg" width="780" height="1688" alt="QR-меню"></span>
+   </div>
+   <div class="legend"><b data-en="Salamuri">«Саламури»</b><span data-en="QR menu & admin panel">QR-меню и админка</span><svg><use href="#outward"/></svg></div>
+  </a>
+ </section>
+ <section id="works">
+  <div class="section-title"><h2 data-en="Selected work">Избранные проекты</h2><a href="#catalog" class="more"><svg><use href="#grid"/></svg><span data-en="All projects">Все проекты</span></a></div>
+  <div class="featured grid">
+   <article>
+    <a href="#case-salamuri"><div class="cover sal">
+     <img loading="lazy" data-preview="assets/img/shot/s-admin.jpg" alt=""><img loading="lazy" data-preview="assets/img/shot/s-menu2.jpg" alt="">
+    </div><small data-en="Client project">Клиентский проект</small><h3 data-en="Salamuri">«Саламури»</h3></a>
+    <p data-en="Let guests check ingredients on their phones and owners update the menu at the counter.">Показать гостю состав блюд по QR-коду и дать владельцу доступ к меню и стоп-листу.</p>
+    <p class="role" data-en="My role · Design and development">Моя роль · Дизайн и разработка</p>
+    <a class="more" href="#case-salamuri"><span>Открыть кейс</span><svg><use href="#outward"/></svg></a>
+   </article>
+   <article id="auto">
+    <a href="#case-autoservice"><div class="cover os">
+     <img loading="lazy" data-preview="assets/img/os/analytics.webp" alt=""><img loading="lazy" data-preview="assets/img/os/orders.webp" alt=""><img loading="lazy" data-preview="assets/img/os/mobile.webp" alt="">
+    </div><small data-en="Own product · Local version with sample data">Собственный продукт · Локальная версия с демоданными</small><h3>AutoService OS</h3></a>
+    <p data-en="Connect Telegram bookings with service bays and each vehicle’s visit history.">Связать запись в Telegram с загрузкой боксов и историей визитов автомобиля.</p>
+    <p class="role" data-en="My role · Interface and CRM development">Моя роль · Интерфейс и разработка CRM</p>
+    <a class="more" href="#case-autoservice"><span>Открыть кейс</span><svg><use href="#outward"/></svg></a>
+   </article>
+   <article>
+    <a href="#case-travion"><div class="cover tr">
+     <img loading="lazy" data-preview="assets/img/shot/travion.jpg" alt=""><img loading="lazy" data-preview="assets/img/shot/travion-route.jpg" alt="">
+    </div><small data-en="Public demo">Открытое демо</small><h3>TRAVION</h3></a>
+    <p data-en="Help shippers pick a truck, see the route and submit a freight request.">Помочь отправителю выбрать машину, увидеть маршрут и оставить заявку на перевозку.</p>
+    <p class="role" data-en="My role · Design and development">Моя роль · Проектирование и разработка</p>
+    <a class="more" href="#case-travion"><span>Открыть кейс</span><svg><use href="#outward"/></svg></a>
+   </article>
+  </div>
+ </section>
+ <section id="street">
+  <div class="section-title"><h2 data-en="Walk down the project street">Прогуляться по проектам</h2></div>
+  <div id="cv">
+   <img id="still" data-src="assets/img/street-evening.webp" alt="">
+   <button id="start" class="btn light"><svg><use href="#cube"/></svg><span data-en="Explore in 3D">Включить 3D</span></button>
+   <p role="status" hidden id="offline" data-en="Static view. Use the arrows to choose a project.">Статичный вид. Выбирайте проект стрелками.</p>
+  </div>
+  <div class="controls">
+   <button id="prev" aria-label="Предыдущая витрина"><svg class="back"><use href="#arrow"/></svg></button>
+   <button id="next" aria-label="Следующая витрина"><svg><use href="#arrow"/></svg></button>
+   <div id="selected" aria-live="polite"></div>
+   <a id="open" class="more" href="#case-salamuri"><span>Открыть кейс</span><svg><use href="#outward"/></svg></a>
+  </div>
+ </section>
+ <section id="catalog">
+  <h2 data-en="Project catalogue">Каталог работ</h2><div id="rows"></div>
+ </section>
+ <section id="business" class="split grid">
+  <h2>Услуги</h2>
+  <div>
+   <a class="row" href="web.html"><h3 data-en="Websites and catalogues">Сайты и каталоги</h3><span data-en="From browsing to a Telegram request.">От выбора товара до заявки в Telegram.</span><svg><use href="#outward"/></svg></a>
+   <a class="row" href="crm.html"><h3 data-en="CRM and automation">CRM и автоматизация</h3><span data-en="Bookings, visit history and team reports.">Запись, история визитов и отчёты для команды.</span><svg><use href="#outward"/></svg></a>
+   <a class="row" href="telegram.html"><h3>Telegram Mini Apps</h3><span data-en="Customer accounts, bookings and orders.">Личные кабинеты, бронирование и заказы.</span><svg><use href="#outward"/></svg></a>
+   <p class="role">HTML · CSS · JavaScript · Three.js · Telegram · Google Sheets · QR · NFC</p>
+  </div>
+ </section>
+ <section id="team" class="split grid">
+  <h2 data-en="Roman Letodiani, QISONA developer">Роман Летодиани, разработчик QISONA</h2>
+  <div>
+   <h3 data-en="I handle the interface, development and launch.">Отвечаю за интерфейс, разработку и запуск.</h3>
+   <p data-en="First we trace one real customer request. Who receives it, what do they need to know and what happens next? I agree on scope, timing and acceptance criteria with you.">Сначала разбираю с вами одну реальную заявку. Кто её получает, какие данные нужны и что происходит дальше? Фиксируем объём работ, сроки и критерии приёмки.</p>
+   <p data-en="I build a working demo so you can test the flow as a customer and as a member of staff. After feedback, I connect the services, check the site in a browser and show your team how to use it.">Собираю рабочее демо. Вы проходите весь путь за клиента и сотрудника. После правок подключаю сервисы, проверяю сайт в браузере и показываю команде, как с ним работать.</p>
+   <details><summary data-en="Contract, meetings and tools">Договор, встречи и инструменты</summary>
+   <p data-en="I work under contract as a self-employed developer and provide a receipt. We can meet online, in Moscow or within 15–20 km of the ring road. I use AI tools for coding and personally handle architecture, testing and launch.">Работаю по договору как самозанятый, выдаю чек. Можем созвониться или встретиться в Москве и в пределах 15–20 км от МКАД. Для работы с кодом использую ИИ-инструменты. Архитектуру, проверку и запуск беру на себя.</p>
+   <p data-en="Styling · Said Izmailov">Стилист · Саид Измайлов</p></details>
+  </div>
+ </section>
+ <section id="lab">
+  <h2>Лаборатория</h2>
+  <details id="arena"><summary data-en="Exam Arena · Telegram Mini App">Экзамен-Арена · Telegram Mini App</summary><div id="arena-body"></div></details>
+  <div id="labs"></div>
+  <details id="more"><summary data-en="Websites and concepts">Сайты и концепты</summary><div class="gallery" id="rail"></div></details>
+ </section>
+ <section id="contact" class="grid split">
+  <div><h2 data-en="Let’s talk">Обсудить проект</h2>
+   <a class="telegram more" href="https://t.me/QisonaRRL" target="_blank" rel="noopener"><svg><use href="#send"/></svg>@QisonaRRL</a>
+   <a class="more mail" href="mailto:qisonaletodiani@gmail.com">qisonaletodiani@gmail.com</a>
+   <a class="more" href="QISONA.pdf" download><span data-en="Portfolio PDF">Портфолио в PDF</span><svg><use href="#download"/></svg></a>
+  </div>
+  <details id="builder"><summary data-en="Build a project brief">Конструктор заявки</summary>
+      <form class="form" id="brief">
         <div><label id="l-biz">Ваш бизнес</label><div class="chips" id="biz" role="group" aria-labelledby="l-biz"></div></div>
         <div><label id="l-need">Что нужно</label><div class="chips" id="need" role="group" aria-labelledby="l-need"></div></div>
         <div><label for="nm">Название и город</label><input type="text" id="nm" placeholder="Например, кофейня «Зерно», Москва" autocomplete="organization"></div>
         <div class="msg" id="out" aria-live="polite"></div>
-        <div class="acts"><a class="pill" id="tgl" hidden target="_blank" rel="noopener" data-mag><span>Отправить в Telegram</span></a><button type="button" class="pill ghost" id="cp" data-mag><span>Скопировать заявку</span></button><span id="st"></span></div>
+        <div class="acts"><a class="btn primary" id="tgl" hidden target="_blank" rel="noopener"><svg><use href="#send"/></svg><span data-en="Open in Telegram">Открыть в Telegram</span></a><button type="button" class="btn" id="cp"><span>Скопировать заявку</span></button><span id="st" role="status"></span></div>
       </form>
-    </div>
-  </section>
-  <footer><span>QISONA · сайты, CRM, Telegram и QR-системы</span><span class="fc"><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener">t.me/QisonaRRL</a><a href="mailto:qisonaletodiani@gmail.com">qisonaletodiani@gmail.com</a></span><span>С 2021 года · по договору · встречи в Москве и области</span></footer>
+  </details>
+ </section>
 </main>
-
-<main id="case" class="case" hidden></main>
-<nav class="mbar" id="mbar" aria-label="Связаться"><a href="https://t.me/QisonaRRL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6.1 1.9l4.6 1.4 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.4 4.6 3.4c.7.5 1.7.1 1.9-.8l3-14.5c.2-1-.8-1.8-1.9-1.4Z" fill="currentColor"/></svg><span>Telegram</span></a><a href="mailto:qisonaletodiani@gmail.com"><span>Почта</span></a></nav>
-<div class="wipe" id="wipe"></div>
-<div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
-<div class="cur" id="cur"></div><div class="cur-r" id="curr"><em></em></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="assets/js/i18n.js?v=4"></script>
-<script src="assets/js/data.js?v=4"></script>
-<script src="assets/js/data.en.js?v=4"></script>
-<script src="assets/js/travion.js?v=1"></script>
-<script src="assets/js/street.js?v=5"></script>
-<script src="assets/js/app.js?v=5"></script>
-<script src="assets/js/os.js?v=1"></script>
+<main class="wrap" id="case" hidden></main>
+<footer class="wrap">
+ <a class="logo" href="#top">QISONA</a>
+ <a href="#contact" data-en="Contact">Контакты</a>
+ <a href="#top" class="more"><span data-en="Back to top">Наверх</span><svg class="up"><use href="#arrow"/></svg></a>
+</footer>
+<dialog id="viewer">
+ <form method="dialog"><button class="more"><svg><use href="#close"/></svg><span data-en="Close">Закрыть</span></button></form>
+ <p id="waiting" role="status" hidden data-en="Loading demo…">Демо загружается…</p>
+ <div id="content"></div>
+</dialog>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/data.en.js"></script>
+<script src="assets/js/travion.js"></script>
+<script src="assets/js/app.js"></script>
 </body>
 </html>
-
