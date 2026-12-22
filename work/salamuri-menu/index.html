@@ -1901,6 +1901,7 @@ const MENU_PAIRS = {
   buildLook();
   if (CART_ON) loadCart();
   applyLang();
+  if(window.parent!==window)window.parent.postMessage("qs-menu-ready",location.origin);
   if (location.hash.length > 1) {
     var h = "s-" + decodeURIComponent(location.hash.slice(1));
     if (document.getElementById(h)) setTimeout(function () { goTo(h); }, 300);

@@ -128,10 +128,44 @@
   $('#rows').innerHTML = cases
     .map(
       (c) => `<a class="row" id="row-${c.id}" href="#case-${c.id}">
-  <img loading="lazy" alt="" src="${c === auto ? img('os/orders') : 'assets/img/cover/' + c.id + '-s.jpg'}">
+  <img loading="lazy" alt="" data-src="${c === auto ? img('os/orders') : 'assets/img/cover/' + c.id + '-s.jpg'}">
   <h3>${esc(c.n)}</h3><span>${esc(c.tag)}<small>${esc(c.status)}</small></span>${icon('outward')}</a>`,
     )
     .join('');
+  $('#exhibit').innerHTML = ['gratuito', 'myata', 'chuburu']
+    .map((id) => byId.get(id))
+    .map(
+      (c) =>
+        `<a href="#case-${c.id}"><img loading="lazy" data-src="${img(c.gallery[0][0])}" alt=""><h3>${esc(c.n)} ${icon('outward')}</h3>${esc(c.tag)}</a>`,
+    )
+    .join('');
+  const proofs = [
+    ['salamuri', 'Как гость выбирает блюдо?', 'How do guests choose a dish?'],
+    ['autoservice', 'Как распределить записи?', 'How are bookings assigned?'],
+    ['chuburu', 'Как принять заказ в Telegram?', 'How do orders work in Telegram?'],
+  ];
+  $$('#business .row').forEach((a, i) => {
+    const [id, ru, eng] = proofs[i];
+    a.insertAdjacentHTML(
+      'afterend',
+      `<a class="proof more" href="#case-${id}">${tr(ru, eng)} · ${byId.get(id).n} ${icon('arrow')}</a>`,
+    );
+  });
+  const previews = $$('#exhibit img,#rows img');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            img.src = img.dataset.src;
+            observer.unobserve(img);
+          }
+      },
+      { rootMargin: '160px' },
+    );
+    previews.forEach((img) => observer.observe(img));
+  } else previews.forEach((img) => (img.src = img.dataset.src));
   const A = D.arena;
   $('#arena-body').innerHTML = `<p>${esc(A.lead)}</p><p>${esc(A.status)}</p>${facts(A.facts)}
   ${A.modules.map(([, name, info]) => `<details><summary>${esc(name)}</summary><p>${esc(info)}</p></details>`).join('')}
@@ -296,20 +330,37 @@
         return d.items.map(([poster, desc], i) => [t('Экран') + ' ' + (i + 1), poster, desc]);
       default:
         return [
-          [t('Приложение кассира'), d.poster, t('Операции сохраняются только в вашем браузере.'), d.src],
+          [
+            t('Приложение кассира'),
+            d.poster,
+            t('Операции сохраняются только в вашем браузере.'),
+            d.src,
+          ],
         ];
     }
   }
 
+  let state = {};
+  try {
+    state = JSON.parse(sessionStorage.getItem('night') || '{}');
+  } catch {}
+  function save(k, v) {
+    state[k] = v;
+    try {
+      sessionStorage.setItem('night', JSON.stringify(state));
+    } catch {}
+    $('#above').hidden = !(state.bay && state.route && state.menu);
+  }
   function workshop(panel) {
     const bay = tr('Бокс', 'Bay');
     const car = 'Škoda Octavia · А 247 МК';
     const service = tr('Замена масла', 'Oil change');
-    let selected;
+    panel.setAttribute('aria-live', 'polite');
+    let selected = state.bay;
     function draw(step) {
       const names = [tr('Запись', 'Booking'), bay, tr('Карточка авто', 'Vehicle record')];
       panel.innerHTML = `<small>${tr('Учебные данные · всё вымышлено', 'Practice data · fictional booking')}</small>
-        <h3>${step + 1} / 3　${names[step]}</h3>
+        <h3>${step === 1 ? tr('Распределение записи', 'Assign a booking') : names[step]}</h3>
         <strong>${car}</strong><p>11:00 – 11:45　·　${service}</p>
         <div class="actions"></div>`;
       function button(label, fn, primary = true) {
@@ -322,30 +373,40 @@
         };
         $('.actions', panel).append(b);
       }
-      if (!step) button(tr('Открыть запись', 'Open booking'), () => draw(1));
+      panel.insertAdjacentHTML(
+        'afterbegin',
+        `<div class="schedule">${['01', '03'].map((n) => `<div class="${selected === n ? 'booked' : ''}">${bay} ${n}<br>11:00 · ${selected === n ? 'Škoda' : tr('Свободно', 'Free')}</div>`).join('')}</div>`,
+      );
+      if (!step) button(tr('К расписанию', 'View schedule'), () => draw(1));
       if (step === 1) {
         $('p', panel).after(tr('Выберите свободный бокс', 'Choose a free bay'));
         for (const n of ['01', '03'])
           button(bay + ' ' + n, () => {
             selected = n;
+            save('bay', n);
             draw(2);
           });
       }
       if (step === 2)
         $('p', panel).after(bay + ' ' + selected + ' · ' + tr('Запланировано', 'Scheduled'));
       if (step) {
-        button(tr('На шаг назад', 'Previous step'), () => draw(step - 1), false);
+        button(
+          step === 1 ? tr('Детали записи', 'Booking details') : tr('Изменить бокс', 'Change bay'),
+          () => draw(step - 1),
+          false,
+        );
         button(
           tr('Сбросить', 'Reset'),
           () => {
             selected = null;
-            draw(0);
+            save('bay', null);
+            draw(1);
           },
           false,
         );
       }
     }
-    draw(0);
+    draw(selected ? 2 : 1);
   }
 
   function freight(panel, c) {
@@ -360,12 +421,36 @@
     const names = en
       ? ['St Petersburg', 'Kazan', 'Krasnodar', 'Yekaterinburg', 'Novosibirsk', 'Rostov-on-Don']
       : cities;
-    panel.innerHTML = `<div class="route"><small>${tr('Откуда', 'From')}</small><strong>${tr('Москва', 'Moscow')}</strong>
+    panel.innerHTML = `<div class="map"><small>${tr('Схема маршрута', 'Route diagram')}</small><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path fill="none" stroke="#ff542f" stroke-width="3"/><circle cx="15" cy="36" r="6"/><circle r="6"/></svg><strong></strong></div><div class="route"><small>${tr('Откуда', 'From')}</small><strong>${tr('Москва', 'Moscow')}</strong>
       <label>${tr('Куда', 'To')}<select id="city">${names.map((n, i) => `<option value="${cities[i]}">${n}</option>`).join('')}</select></label></div>
       <label>${tr('Грузоподъёмность · тентованный кузов', 'Payload · curtain-side truck')}<select id="tons">${[1.5, 3, 5, 10, 20].map((n) => `<option value="${n}">${n} ${tr('т', 't')}</option>`).join('')}</select></label>
-      <a class="btn primary" target="_blank" rel="noopener">${tr('Рассчитать в новой вкладке', 'Calculate in new tab')} ${icon('outward')}</a>
+      <button class="btn primary">${tr('Подтвердить маршрут', 'Confirm route')}</button><p role="status"></p><a class="more" target="_blank" rel="noopener">${tr('Рассчитать в новой вкладке', 'Calculate in new tab')} ${icon('outward')}</a>
       <p>${tr('Расчёт демонстрационный. Заявка останется черновиком на устройстве. Ничего не отправлено.', 'Demo quote in Russian. The request stays on your device as a draft. Nothing has been sent.')}</p>`;
+    if (state.route) {
+      $('#city').value = state.route.to;
+      $('#tons').value = state.route.tons;
+    }
+    const status = $('[role=status]', panel);
     panel.onchange = () => {
+      const i = $('#city').selectedIndex,
+        x = 280 - i * 13,
+        y = [9, 31, 61, 24, 14, 54][i];
+      $('.map path').setAttribute('d', `M15 36 Q80 ${70 - y} 123 34 T${x} ${y}`);
+      $('.map circle:last-child').setAttribute('cx', x);
+      $('.map circle:last-child').setAttribute('cy', y);
+      $('.map strong').textContent =
+        tr('Москва', 'Moscow') + ' → ' + names[i] + ' · ' + $('#tons').value + tr(' т', ' t');
+      status.textContent =
+        state.route?.to === cities[i] && state.route.tons === $('#tons').value
+          ? tr('Направление выбрано', 'Route confirmed')
+          : '';
+      $('button', panel).onclick = () => {
+        save('route', { to: cities[i], tons: $('#tons').value });
+        status.textContent = tr(
+          'Направление выбрано. На улице фура отъедет от рампы.',
+          'Route saved. The truck will leave the dock when you return.',
+        );
+      };
       const url = new URL(c.demo.src);
       url.search = new URLSearchParams({
         tons: $('#tons').value,
@@ -378,14 +463,41 @@
     panel.onchange();
   }
 
+  let menuCleanup = () => {};
   function restaurant(panel, c) {
     panel.classList.add('menu');
     const frame = document.createElement('iframe');
     frame.title = tr('Гостевое меню', 'Guest menu');
     frame.src = c.demo.a.src + '?lang=' + LANG;
     panel.innerHTML = `<button class="more">${tr('Панель владельца', 'Owner dashboard')} ${icon('outward')}</button><p role="status">${tr('Загружаю меню…', 'Loading menu…')}</p>`;
-    frame.onload = () => {
+    panel.insertAdjacentHTML(
+      'beforeend',
+      `<a class="more" href="${frame.src}" target="_blank" rel="noopener">${tr('Меню в новой вкладке', 'Menu in new tab')} ${icon('outward')}</a><button class="sample more" data-shot="${img(c.demo.a.poster)}">${tr('Пример меню', 'Sample menu')}</button>`,
+    );
+    const timer = setTimeout(() => {
+      if (panel.isConnected)
+        $('p', panel).textContent = tr(
+          'Меню не ответило. Откройте пример или прямую ссылку.',
+          'Menu unavailable. Try the sample or direct link.',
+        );
+    }, 9000);
+    const ready = (e) => {
+      if (
+        !panel.isConnected ||
+        e.source !== frame.contentWindow ||
+        e.origin !== location.origin ||
+        e.data !== 'qs-menu-ready'
+      )
+        return;
+      clearTimeout(timer);
       $('p', panel).hidden = true;
+      save('menu', true);
+    };
+    window.addEventListener('message', ready);
+    menuCleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener('message', ready);
+      menuCleanup = () => {};
     };
     panel.append(frame);
     $('button', panel).onclick = () => {
@@ -401,7 +513,7 @@
       items = demo ? [] : steps(c);
     const next = cases[(cases.indexOf(c) + 1) % cases.length];
     view.innerHTML = `
-    <a class="more" id="return" href="#${demo ? 'door-' + c.id : 'row-' + c.id}">${icon('arrow', 'back')}${tr('Назад', 'Back')}</a>
+    <a class="more" id="return" href="#${demo ? 'door-' + c.id : 'row-' + c.id}">${icon('arrow', 'back')}${demo ? tr('Вернуться на улицу', 'Back to the street') : tr('Назад', 'Back')}</a>
     ${
       demo
         ? `<section class="try"><div><small>${esc(c.status)}</small><h1>${esc(c.n)}</h1></div>
@@ -433,6 +545,18 @@
     </section>
     <div class="case-end"><a id="next-case" href="#case-${next.id}" class="more">${t('Следующий проект')} · ${esc(next.n)} ${icon('outward')}</a>
     <a class="btn primary" href="https://t.me/QisonaRRL" target="_blank" rel="noopener">${icon('send')}${t('Написать в Telegram')}</a></div>`;
+    if (demo) {
+      const i = featured.indexOf(c.id),
+        nextId = featured[(i + 1) % 3];
+      $('.try>div').insertAdjacentHTML(
+        'beforeend',
+        `<a class="more onward" href="#case-${nextId}">${linksText(nextId)} ${icon('arrow')}</a>`,
+      );
+      function linksText(id) {
+        return $('#door-' + id + ' span span').textContent;
+      }
+    }
+    if (demo) save('seen_' + c.id, true);
     if (demo) return demo($('.console'), c);
     const tabs = $$('.tabs button'),
       stage = $('#stage'),
@@ -496,7 +620,7 @@
     if (shot) {
       const photo = new Image();
       photo.src = shot.dataset.shot;
-      photo.alt = $('img', shot).alt;
+      photo.alt = $('img', shot)?.alt || shot.textContent;
       showDialog(photo, 'picture');
     }
   });
@@ -504,125 +628,72 @@
   history.scrollRestoration = 'manual';
   const entrances = $$('.door');
   const current = () => byId.get(location.hash.slice(6));
-  const motion = () => {
-    if (reduced.matches) return false;
-    try {
-      if (!window.WebGLRenderingContext) return false;
-      const gl = document.createElement('canvas').getContext('webgl');
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
-      return !!gl;
-    } catch {
-      return false;
-    }
-  };
-  const supported = motion();
+  let previous,
+    street,
+    loading = false,
+    unavailable = false;
+  const block = $('#street'),
+    set = $('#set'),
+    pause = $('#motion');
+  set.addEventListener('click', (e) => {
+    if (e.target.matches('canvas') || block.classList.contains('final')) return;
+    const r = set.getBoundingClientRect(),
+      x = (e.clientX - r.left) / r.width,
+      y = (e.clientY - r.top) / r.height;
+    if (y > 0.43 && y < 0.82) entrances[x < 0.34 ? 0 : x > 0.66 ? 2 : 1].click();
+  });
 
-  home.addEventListener('animationend', () => home.classList.remove('moving'), { once: true });
-  let previous, overlay;
-  function enter(link) {
-    if (!supported || reduced.matches || !link.matches('.door') || !$('img', link).naturalWidth) return;
-
-    const scene = $('img', link).getBoundingClientRect();
-    const x = (n) => scene.x + n * scene.width,
-      y = (n) => scene.y + n * scene.height;
-    const id = link.hash.slice(6);
-    const layer = document.createElement('div');
-    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden';
-    const clone = document.createElement('div');
-    clone.style.cssText = 'position:absolute;inset:0;background:var(--blue)';
-    const quarter = $('.quarter');
-    const copy = quarter.cloneNode(true);
-    const frame = quarter.getBoundingClientRect();
-    copy.style.cssText = `position:absolute;top:${frame.y}px;left:${frame.x}px;width:${frame.width}px`;
-    for (const node of $$('[id]', copy)) {
-      node.classList.add(node.id);
-      node.removeAttribute('id');
-    }
-    const bar = $('header').cloneNode(true);
-    bar.style.top = -scrollY + 'px';
-    for (const node of $$('[id]', bar)) node.removeAttribute('id');
-    clone.append(bar, copy);
-    layer.append(clone);
-    layer.inert = true;
-    return () => {
-      overlay = layer;
-      document.body.append(layer);
-      const route = id === 'travion',
-        garage = id === 'autoservice';
-      const box = $(route ? '.route' : '.console').getBoundingClientRect();
-      const effect = document.createElement('div');
-      layer.append(effect);
-      const color = garage ? '#def6ff' : '#ffce87';
-      effect.style.cssText = `position:absolute;border:2px solid ${color};box-shadow:0 0 24px ${color}88 inset`;
-      const start = garage ? [0.066, 0.43, 0.184, 0.33] : [0.799, 0.35, 0.04, 0.39];
-      const [a, b, w, h] = start;
-      const from = {
-        left: x(a) + 'px',
-        top: y(b) + 'px',
-        width: scene.width * w + 'px',
-        height: scene.height * h + 'px',
-      };
-      if (garage) {
-        const gate = effect.cloneNode();
-        layer.append(gate);
-        gate.style.background = 'repeating-linear-gradient(#485763,#28333c 14px,#101923 16px)';
-        gate.animate(
-          [
-            { ...from, height: scene.height * 0.11 + 'px' },
-            { ...from, height: '0px' },
-          ],
-          180,
-        );
-      }
-      if (route) {
-        effect.style.border = 'none';
-        effect.innerHTML =
-          '<svg style="width:100vw;height:100vh"><path stroke="#f1c47f" stroke-width="4"/></svg>';
-        const curve = $('path', effect);
-        const path = (a, b, c, d, e, f) => `path("M${a} ${b} Q${c} ${d} ${e} ${f}")`;
-        const origin = path(x(0.55), y(0.98), x(0.42), y(0.79), x(0.69), y(0.69));
-        curve.animate(
-          [
-            { d: origin },
-            { d: origin, offset: 0.25 },
-            { d: path(box.x, box.y, box.x, box.y + 55, box.x, box.bottom) },
-          ],
-          { duration: 540, fill: 'forwards' },
-        );
-      } else
-        effect.animate(
-          [
-            from,
-            { ...from, offset: 0.22 },
-            {
-              left: box.x + 'px',
-              top: box.y + 'px',
-              width: box.width + 'px',
-              height: box.height + 'px',
-            },
-          ],
-          { duration: 515, fill: 'forwards', easing: 'ease-in-out' },
-        );
-      if (!route) {
-        const mask = (l, t, r, d) =>
-          `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${l}px ${t}px,${r}px ${t}px,${r}px ${d}px,${l}px ${d}px,${l}px ${t}px)`;
-        const hole = mask(x(a), y(b), x(a + w), y(b + h));
-        clone.animate(
-          [{ clipPath: hole }, { clipPath: mask(box.left, box.top, box.right, box.bottom) }],
-          { delay: 110, duration: 405, fill: 'forwards', easing: 'ease-in-out' },
-        );
-      }
-      clone.animate([{ opacity: 1 }, { opacity: 0 }], {
-        delay: route ? 190 : 350,
-        duration: route ? 330 : 210,
-        fill: 'forwards',
+  function syncMotion() {
+    block.style.setProperty('--bay', state.bay === '03' ? '23%' : state.bay === '01' ? '8%' : '-100%');
+    block.style.setProperty('--lamp', state.menu ? '79%' : '-100%');
+    pause.setAttribute('aria-pressed', !!state.paused);
+    pause.lastChild?.nodeType === 3 && pause.lastChild.remove();
+    pause.append(state.paused ? tr('Включить 3D', 'Enable 3D') : tr('Стоп-кадр', 'Pause'));
+    pause.hidden = unavailable || reduced.matches || !window.WebGL2RenderingContext;
+    if (
+      !loading &&
+      !unavailable &&
+      !state.paused &&
+      !reduced.matches &&
+      !street &&
+      !home.hidden &&
+      window.WebGL2RenderingContext
+    ) {
+      loading = true;
+      requestAnimationFrame(async () => {
+        try {
+          const context = document.createElement('canvas').getContext('webgl2', { antialias: true });
+          if (!context) {
+            unavailable = true;
+            pause.hidden = true;
+            return;
+          }
+          const { create } = await import('../scene/world.js');
+          street = create(set, entrances, state, context);
+          street.sync();
+        } catch (error) {
+          console.warn(error);
+          unavailable = true;
+          pause.hidden = true;
+        } finally {
+          loading = false;
+        }
       });
-      layer.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 505, duration: 130 }).onfinish = () =>
-        layer.remove();
-    };
+    }
+    street?.sync();
+  }
+  pause.onclick = () => {
+    save('paused', !state.paused);
+    syncMotion();
+  };
+  reduced.onchange = syncMotion;
+  function enter(link) {
+    return link.matches('.door') ? street?.prepare(link.hash.slice(6)) : null;
   }
   function render(state, transition) {
-    overlay?.remove();
+    if (block.classList.contains('final')) finish(false);
+    const interrupted = street?.cancel();
+    menuCleanup();
     home.classList.remove('moving');
     if (dialog.open) dialog.close();
     const c = location.hash.startsWith('#case-') && current();
@@ -632,27 +703,39 @@
     if (c) {
       previous = c.id;
       showCase(c, state?.step || 0);
+      view.querySelector('h1').tabIndex = -1;
       scrollTo(0, state?.y || 0);
       (document.getElementById(state?.trigger) || $('#return')).focus({ preventScroll: true });
       transition?.();
     } else {
       view.replaceChildren();
+      syncMotion();
       const target = document.getElementById(location.hash.slice(1)) || document.body;
       if (target.tagName === 'DETAILS') target.open = true;
       if (state?.y != null) scrollTo(0, state.y);
       else target.scrollIntoView();
       const trigger = state?.trigger ? document.getElementById(state.trigger) : target;
       if (trigger?.matches('a,button')) trigger.focus({ preventScroll: true });
+      if (previous && (trigger?.matches('.door') || target.matches('.door'))) {
+        scrollTo(0, 0);
+        if (!interrupted) street?.back(previous);
+      }
       entrances.forEach((a) => a.classList.toggle('visited', a.id === 'door-' + previous));
     }
   }
   function go(link, source = link) {
-    if (link.id === 'return' && history.state?.internal) return history.back();
+    if (
+      link.id === 'return' &&
+      history.state?.internal &&
+      !history.state?.fromCase &&
+      (!featured.includes(current()?.id) || history.state.fromDoor)
+    )
+      return history.back();
     if (link.id === 'return') {
       const dest = document.getElementById(link.hash.slice(1));
       history.replaceState({}, '', link.hash);
       render({});
-      dest?.scrollIntoView({ block: 'center' });
+      if (!dest?.matches('.door')) dest?.scrollIntoView({ block: 'center' });
       return;
     }
     const step = Math.max(
@@ -661,20 +744,21 @@
     );
     history.replaceState({ ...history.state, y: scrollY, step, trigger: source.id }, '');
     const transition = source === link ? enter(link) : null;
-    const state = { internal: link.hash.startsWith('#case-') };
+    const state = {
+      fromDoor: link.matches('.door'),
+      fromCase: !!current(),
+      internal: link.hash.startsWith('#case-'),
+    };
     if (location.hash !== link.hash) history.pushState(state, '', link.hash);
     render(state, transition);
   }
-  $$('.spread a').forEach((link) => (link.id = 'work-' + link.hash.slice(6)));
-  $('#surprise').onclick = (e) => {
-    const options = entrances.filter((a) => a.id !== 'door-' + previous);
-    go(options[Math.floor(Math.random() * options.length)], e.currentTarget);
-  };
   document.addEventListener('click', (e) => {
     if (!menu.contains(e.target)) toggleMenu(false);
     const a = e.target.closest('a[href^="#"]');
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)
+      return;
     e.preventDefault();
+    if (a.matches('.door') && !view.hidden) return;
     go(a);
   });
   document.addEventListener('keydown', (e) => {
@@ -682,9 +766,21 @@
       $('#return').click();
   });
   window.addEventListener('popstate', (e) => render(e.state));
-  render(history.state);
-  if (supported && !location.hash && !history.state?.seen) {
-    home.classList.add('moving');
-    history.replaceState({ ...history.state, seen: true }, '');
+  function finish(show) {
+    scrollTo(0, 0);
+    block.classList.toggle('final', show);
+    $('#end').hidden = !show;
+    $('#choices').inert = show;
+    street?.finale(show);
+    if (show) $('#end a').focus({ preventScroll: true });
+    else $('#door-salamuri').focus({ preventScroll: true });
   }
+  $('#above').onclick = $('#sky').onclick = () => finish(true);
+  $('#end button').onclick = () => finish(false);
+  $('#end a').onclick = () => finish(false);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#end').hidden) finish(false);
+  });
+  $('#above').hidden = !(state.bay && state.route && state.menu);
+  render(history.state);
 })();
