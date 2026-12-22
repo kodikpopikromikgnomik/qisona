@@ -1557,7 +1557,7 @@ const MENU_PAIRS = {
     sheet.style.setProperty("--drag", "0px");
     requestAnimationFrame(function () { requestAnimationFrame(function () { bg.classList.add("open"); sheet.classList.add("open"); }); });
     $("#sheetX").focus({ preventScroll: true });
-    if (!pushed) { try { history.pushState({ sheet: 1 }, ""); pushed = true; } catch (e) { pushed = false; } }
+    if (self === top && !pushed) { try { history.pushState({ sheet: 1 }, ""); pushed = true; } catch (e) { pushed = false; } }
   }
   function hideSheet() {
     if (sheet.hidden) return;
@@ -1789,7 +1789,7 @@ const MENU_PAIRS = {
     document.body.classList.add("lock");
     requestAnimationFrame(function () { requestAnimationFrame(function () { cash.classList.add("open"); }); });
     cash.scrollTop = 0;
-    if (!pushed) { try { history.pushState({ cash: 1 }, ""); pushed = true; } catch (e) { pushed = false; } }
+    if (self === top && !pushed) { try { history.pushState({ cash: 1 }, ""); pushed = true; } catch (e) { pushed = false; } }
     try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { wl = l; }).catch(function () {}); } catch (e) {}
     var f = cash.querySelector("button"); if (f) f.focus({ preventScroll: true });
   }
@@ -1888,12 +1888,8 @@ const MENU_PAIRS = {
     renderFilters(); render();
     var nb = $('#filters [data-f="' + t + '"]'); if (nb) nb.focus({ preventScroll: true });
   });
-  /* без интернета: подсказка сверху; само меню отдаёт sw.js из памяти телефона */
   function net() { var o = $("#offline"); if (!o) return; o.hidden = navigator.onLine !== false; o.textContent = u("offline"); }
   window.addEventListener("online", net); window.addEventListener("offline", net);
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
-  }
   $(".lang").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.dataset.lang === lang) return;
     lang = b.dataset.lang;

@@ -16,7 +16,7 @@
   const img = (key) =>
     key.startsWith('os/') ? 'assets/img/' + key + '.webp' : 'assets/img/shot/' + key + '.jpg';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = matchMedia('(max-width: 760px)');
+
   const home = $('#index'),
     view = $('#case'),
     dialog = $('#viewer');
@@ -107,18 +107,12 @@
       ['os/finance', tr('Финансы', 'Finances')],
     ],
   };
-  const streetCases = D.cases;
-  streetCases.forEach((c) => (c.win = 'assets/img/win/' + c.id + '.jpg'));
-  const cases = [
-    streetCases[0],
-    auto,
-    streetCases.find((c) => c.id === 'travion'),
-    ...streetCases.slice(1, -1),
-  ];
-  cases[0].status = tr(
-    'Клиентский проект · Хинкальная «Саламури»',
-    'Client project · Salamuri khinkali bar',
-  );
+  const featured = ['autoservice', 'travion', 'salamuri'];
+  const byId = new Map([...D.cases, auto].map((c) => [c.id, c]));
+  const cases = [...new Set([...featured, ...byId.keys()])].map((id) => byId.get(id));
+  auto.status = tr('Собственный продукт · локальное демо', 'Own product · local demo');
+  byId.get('travion').status = tr('Демонстрационный проект', 'Demo project');
+  byId.get('salamuri').status = tr('Клиентская работа', 'Client work');
   function gallery(items) {
     return items
       .map(
@@ -133,9 +127,9 @@
   }
   $('#rows').innerHTML = cases
     .map(
-      (c) => `<a class="row" href="#case-${c.id}">
-  <img loading="lazy" alt="" data-preview="${c === auto ? img('os/orders') : 'assets/img/cover/' + c.id + '-s.jpg'}">
-  <h3>${esc(c.n)}</h3><span>${esc(c.tag)}</span>${icon('outward')}</a>`,
+      (c) => `<a class="row" id="row-${c.id}" href="#case-${c.id}">
+  <img loading="lazy" alt="" src="${c === auto ? img('os/orders') : 'assets/img/cover/' + c.id + '-s.jpg'}">
+  <h3>${esc(c.n)}</h3><span>${esc(c.tag)}<small>${esc(c.status)}</small></span>${icon('outward')}</a>`,
     )
     .join('');
   const A = D.arena;
@@ -274,84 +268,6 @@
   function steps(c) {
     const d = c.demo;
     switch (d.type) {
-      case 'pair':
-        return [
-          [
-            d.a.label,
-            d.a.poster,
-            tr(
-              'Гость открывает меню по QR-коду, читает состав и выбирает блюдо. Заказ и оплата остаются на кассе.',
-              'Guests scan a QR code and check ingredients. Ordering and payment stay at the counter.',
-            ),
-            d.a.src,
-          ],
-          [
-            d.b.label,
-            d.b.poster,
-            tr(
-              'Владелец меняет блюда и стоп-лист. В демо изменения не сохраняются.',
-              'The owner updates dishes and availability. Changes are not saved in this demo.',
-            ),
-            d.b.src,
-          ],
-        ];
-      case 'local':
-        return [
-          [
-            tr('Запись', 'Booking'),
-            null,
-            tr(
-              'Клиент выбирает услугу и свободное время в Telegram.',
-              'The customer chooses a service and a time in Telegram.',
-            ),
-          ],
-          [
-            tr('Бокс', 'Bay'),
-            null,
-            tr(
-              'Администратор видит новую запись и назначает свободный бокс.',
-              'The administrator assigns the booking to a free bay.',
-            ),
-          ],
-          [
-            tr('Карточка авто', 'Vehicle record'),
-            null,
-            tr(
-              'После обслуживания мастер видит выполненные работы в истории машины.',
-              'After service the technician can find the work in the vehicle history.',
-            ),
-          ],
-        ];
-      case 'external':
-        return [
-          [
-            tr('Маршрут', 'Route'),
-            'travion-route',
-            tr(
-              'Отправитель задаёт города и проверяет расстояние на карте.',
-              'The shipper enters two cities and checks the distance on the map.',
-            ),
-            d.src,
-          ],
-          [
-            tr('Параметры груза', 'Cargo details'),
-            'travion-cargo',
-            tr(
-              'Указывает вес, габариты, дату подачи и способ погрузки.',
-              'They specify weight, dimensions, pickup date and loading method.',
-            ),
-            d.src,
-          ],
-          [
-            tr('Заявка', 'Request'),
-            'travion-form',
-            tr(
-              'Маршрут уже в заявке. Остаётся указать контакты для связи.',
-              'The route is filled in. The shipper adds contact details.',
-            ),
-            d.src,
-          ],
-        ];
       case 'browser':
         return d.tabs.map(([key, label, poster]) => [label, poster, c.tag, d.src + '#' + key]);
       case 'switch':
@@ -385,50 +301,121 @@
     }
   }
 
-  function example(i) {
-    const rows = [
-      [
-        [tr('Услуга', 'Service'), tr('Замена масла', 'Oil change')],
-        [tr('Дата визита', 'Visit date'), tr('12 июня', '12 June')],
-        [tr('Время', 'Time'), '11:00 – 11:45'],
-      ],
-      [
-        ['01', tr('Занят до 12:00', 'Busy until 12:00')],
-        ['02', 'BMW 320i · 11:00'],
-        ['03', tr('Свободен', 'Free')],
-      ],
-      [
-        [tr('Дата', 'Date'), tr('12 июня · Бокс 02', '12 June · Bay 02')],
-        [tr('Работы', 'Work'), tr('Замена масла', 'Oil change')],
-        [tr('Статус', 'Status'), tr('Выполнено', 'Completed')],
-      ],
-    ];
-    return `<div class="example">
-    <strong>AutoService OS</strong><small>${tr('Пример сценария · Демоданные', 'Illustrative flow · Sample data')}</small>
-    <h3>${[tr('Новая запись', 'New booking'), tr('Боксы · 11:00', 'Bays · 11:00'), tr('История визитов', 'Visit history')][i]}</h3>
-    <b>BMW 320i</b>
-    <dl>${rows[i].map(([key, val]) => `<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl>
-    <small>0${i + 1} / 03</small></div>`;
+  function workshop(panel) {
+    const bay = tr('Бокс', 'Bay');
+    const car = 'Škoda Octavia · А 247 МК';
+    const service = tr('Замена масла', 'Oil change');
+    let selected;
+    function draw(step) {
+      const names = [tr('Запись', 'Booking'), bay, tr('Карточка авто', 'Vehicle record')];
+      panel.innerHTML = `<small>${tr('Учебные данные · всё вымышлено', 'Practice data · fictional booking')}</small>
+        <h3>${step + 1} / 3　${names[step]}</h3>
+        <strong>${car}</strong><p>11:00 – 11:45　·　${service}</p>
+        <div class="actions"></div>`;
+      function button(label, fn, primary = true) {
+        const b = document.createElement('button');
+        b.className = primary ? 'btn primary' : 'btn';
+        b.textContent = label;
+        b.onclick = () => {
+          fn();
+          $('button', panel).focus({ preventScroll: true });
+        };
+        $('.actions', panel).append(b);
+      }
+      if (!step) button(tr('Открыть запись', 'Open booking'), () => draw(1));
+      if (step === 1) {
+        $('p', panel).after(tr('Выберите свободный бокс', 'Choose a free bay'));
+        for (const n of ['01', '03'])
+          button(bay + ' ' + n, () => {
+            selected = n;
+            draw(2);
+          });
+      }
+      if (step === 2)
+        $('p', panel).after(bay + ' ' + selected + ' · ' + tr('Запланировано', 'Scheduled'));
+      if (step) {
+        button(tr('На шаг назад', 'Previous step'), () => draw(step - 1), false);
+        button(
+          tr('Сбросить', 'Reset'),
+          () => {
+            selected = null;
+            draw(0);
+          },
+          false,
+        );
+      }
+    }
+    draw(0);
   }
+
+  function freight(panel, c) {
+    const cities = [
+      'Санкт-Петербург',
+      'Казань',
+      'Краснодар',
+      'Екатеринбург',
+      'Новосибирск',
+      'Ростов-на-Дону',
+    ];
+    const names = en
+      ? ['St Petersburg', 'Kazan', 'Krasnodar', 'Yekaterinburg', 'Novosibirsk', 'Rostov-on-Don']
+      : cities;
+    panel.innerHTML = `<div class="route"><small>${tr('Откуда', 'From')}</small><strong>${tr('Москва', 'Moscow')}</strong>
+      <label>${tr('Куда', 'To')}<select id="city">${names.map((n, i) => `<option value="${cities[i]}">${n}</option>`).join('')}</select></label></div>
+      <label>${tr('Грузоподъёмность · тентованный кузов', 'Payload · curtain-side truck')}<select id="tons">${[1.5, 3, 5, 10, 20].map((n) => `<option value="${n}">${n} ${tr('т', 't')}</option>`).join('')}</select></label>
+      <a class="btn primary" target="_blank" rel="noopener">${tr('Рассчитать в новой вкладке', 'Calculate in new tab')} ${icon('outward')}</a>
+      <p>${tr('Расчёт демонстрационный. Заявка останется черновиком на устройстве. Ничего не отправлено.', 'Demo quote in Russian. The request stays on your device as a draft. Nothing has been sent.')}</p>`;
+    panel.onchange = () => {
+      const url = new URL(c.demo.src);
+      url.search = new URLSearchParams({
+        tons: $('#tons').value,
+        body: 'Тентованный',
+        from: 'Москва',
+        to: $('#city').value,
+      });
+      $('a', panel).href = url;
+    };
+    panel.onchange();
+  }
+
+  function restaurant(panel, c) {
+    panel.classList.add('menu');
+    const frame = document.createElement('iframe');
+    frame.title = tr('Гостевое меню', 'Guest menu');
+    frame.src = c.demo.a.src + '?lang=' + LANG;
+    panel.innerHTML = `<button class="more">${tr('Панель владельца', 'Owner dashboard')} ${icon('outward')}</button><p role="status">${tr('Загружаю меню…', 'Loading menu…')}</p>`;
+    frame.onload = () => {
+      $('p', panel).hidden = true;
+    };
+    panel.append(frame);
+    $('button', panel).onclick = () => {
+      const admin = document.createElement('iframe');
+      admin.title = tr('Панель владельца', 'Owner dashboard');
+      admin.src = c.demo.b.src;
+      showDialog(admin, 'desktop');
+    };
+  }
+  const demos = { autoservice: workshop, travion: freight, salamuri: restaurant };
   function showCase(c, initial = 0) {
-    const items = steps(c),
-      next = cases[(cases.indexOf(c) + 1) % cases.length];
-    const note = tr(
-      'Ставка в демо условная. Фактическую цену подтверждает логист.',
-      'The demo rate is illustrative. A logistics specialist confirms the actual price.',
-    );
+    const demo = demos[c.id],
+      items = demo ? [] : steps(c);
+    const next = cases[(cases.indexOf(c) + 1) % cases.length];
     view.innerHTML = `
-    <a class="more" id="return" href="#works">${icon('arrow', 'back')}${tr('Назад', 'Back')}</a>
-    <section class="grid showcase">
+    <a class="more" id="return" href="#${demo ? 'door-' + c.id : 'row-' + c.id}">${icon('arrow', 'back')}${tr('Назад', 'Back')}</a>
+    ${
+      demo
+        ? `<section class="try"><div><small>${esc(c.status)}</small><h1>${esc(c.n)}</h1></div>
+    <div class="console"></div></section>`
+        : `<section class="grid showcase">
       <div>
         <small>${esc(c.status)}</small><h1>${esc(c.n)}</h1><p>${esc(c.lead)}</p>
         <div class="tabs" role="group" aria-label="${t('Экраны')}">${items.length === 1 ? '' : items.map(([label]) => `<button>${esc(label)}</button>`).join('')}</div>
         <p id="caption" aria-live="polite"></p>
-        ${c.id === 'travion' ? `<p class="notice">${note}</p>` : ''}
         <div id="launch"></div>
       </div>
       <div id="stage" class="${c.id}"></div>
-    </section>
+    </section>`
+    }
     <section class="split grid">
       <div><h2>${t('Задача')}</h2><p>${esc(c.problem)}</p><h3>${t('Роль')}</h3><p>${esc(c.role)}</p>
         ${c.stack ? `<p class="role">${c.stack.map(esc).join(' · ')}</p>` : ''}</div>
@@ -444,8 +431,9 @@
       <p class="role">${c === auto ? tr('Снимки локальной версии · Демоданные', 'Local version screenshots · Sample data') : t('Снимки настоящих страниц проекта.')}</p>
       <div class="gallery">${gallery(c.gallery)}</div>
     </section>
-    <div class="case-end"><a href="#case-${next.id}" class="more">${t('Следующий проект')} · ${esc(next.n)} ${icon('outward')}</a>
+    <div class="case-end"><a id="next-case" href="#case-${next.id}" class="more">${t('Следующий проект')} · ${esc(next.n)} ${icon('outward')}</a>
     <a class="btn primary" href="https://t.me/QisonaRRL" target="_blank" rel="noopener">${icon('send')}${t('Написать в Telegram')}</a></div>`;
+    if (demo) return demo($('.console'), c);
     const tabs = $$('.tabs button'),
       stage = $('#stage'),
       launch = $('#launch');
@@ -454,23 +442,11 @@
       tabs.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
       $('#caption').textContent = desc;
       const mobile = ['s-menu', 's-admin', 'c-home', 'ves-m', 'ves-m2'].includes(poster);
-      stage.innerHTML =
-        c === auto
-          ? example(i)
-          : `<button class="${mobile ? 'phone' : 'wide'}" data-shot="${img(poster)}" aria-label="${tr('Увеличить', 'Enlarge')} · ${esc(label)}"><img src="${img(poster)}" alt="${esc(label)}"></button>`;
+      stage.innerHTML = `<button class="${mobile ? 'phone' : 'wide'}" data-shot="${img(poster)}" aria-label="${tr('Увеличить', 'Enlarge')} · ${esc(label)}"><img src="${img(poster)}" alt="${esc(label)}"></button>`;
       if (!reduced.matches && stage.animate)
         stage.firstElementChild.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 170 });
-      const action =
-        c.id === 'salamuri'
-          ? i
-            ? tr('Открыть админку', 'Open admin panel')
-            : tr('Открыть живое QR-меню', 'Open live QR menu')
-          : t('Запустить живое демо');
-      if (c === auto)
-        launch.innerHTML = `<a class="btn primary" target="_blank" rel="noopener" href="https://t.me/QisonaRRL?text=AutoService%20OS%20%E2%80%94%20demo">${icon('send')}${tr('Запросить показ в Telegram', 'Request a demo in Telegram')}</a>`;
-      else if (c.demo.type === 'external')
-        launch.innerHTML = `<a class="btn primary" href="${src}" target="_blank" rel="noopener">${action} ${icon('outward')}</a>`;
-      else if (src) {
+      const action = t('Запустить живое демо');
+      if (src) {
         launch.innerHTML = `<button class="btn primary">${action} ${icon('arrow')}</button>`;
         $('button', launch).onclick = () => {
           if (c.demo.seed) seedChuburu();
@@ -525,220 +501,190 @@
     }
   });
 
-  // A static street and ordinary anchors are available before WebGL starts.
-  let street = null,
-    selection = 0;
-  function select(i) {
-    selection = (i + streetCases.length) % streetCases.length;
-    const c = streetCases[selection];
-    $('#selected').innerHTML =
-      `<b>${selection + 1} / ${streetCases.length} · ${esc(c.n)}</b><span>${esc(c.tag)}</span>`;
-    $('#open').href = '#case-' + c.id;
-  }
-  function move(i) {
-    if (street) street.select(i);
-    else select(i);
-  }
-  select(0);
-  $('#prev').onclick = () => move(selection - 1);
-  $('#next').onclick = () => move(selection + 1);
-  // Keep only the facade and guest screen on the critical path.
-  const previews = $$('[data-preview]');
-  function reveal(node) {
-    node.src = node.dataset.preview;
-    node.removeAttribute('data-preview');
-  }
-  if ('IntersectionObserver' in window) {
-    const nearby = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            const target = entry.target;
-            for (const img of $$('img[data-preview]', target)) reveal(img);
-            nearby.unobserve(target);
-          }
-      },
-      { rootMargin: '260px' },
-    );
-    for (const block of $$('.cover,#rows')) nearby.observe(block);
-  } else previews.forEach(reveal);
-  const still = $('#still');
-  function loadStill() {
-    if (!still.hasAttribute('src')) still.src = still.dataset.src;
-  }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          loadStill();
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '320px' },
-    );
-    observer.observe(still);
-  } else loadStill();
-  function script(src) {
-    return new Promise((resolve, reject) => {
-      const node = document.createElement('script');
-      node.onload = resolve;
-      node.onerror = reject;
-      node.src = src;
-      document.head.append(node);
-    });
-  }
-  function fallback() {
-    street = null;
-    $('#start').hidden = true;
-    $('#offline').hidden = false;
-    loadStill();
-    still.hidden = false;
-    $('#cv canvas')?.remove();
-  }
-  $('#start').onclick = async function () {
-    this.disabled = true;
-    $('span', this).textContent = tr('Загрузка…', 'Loading…');
+  history.scrollRestoration = 'manual';
+  const entrances = $$('.door');
+  const current = () => byId.get(location.hash.slice(6));
+  const motion = () => {
+    if (reduced.matches) return false;
     try {
-      if (!window.WebGLRenderingContext || !document.createElement('canvas').getContext('webgl'))
-        return fallback();
-      await Promise.all([
-        script('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'),
-        script('assets/js/street.js'),
-      ]);
-      street = window.QSStreet.init($('#cv'), streetCases, {
-        onSelect: select,
-        onOpen: () => go($('#open')),
-        onHover: (i) => {
-          const el = $('#cv canvas');
-          if (el) el.style.cursor = i < 0 ? 'default' : 'pointer';
-        },
-      });
-      if (!street) return fallback();
-      $('#cv canvas').addEventListener('webglcontextlost', fallback, { once: true });
-      street.select(selection, true);
-      still.hidden = true;
-      this.hidden = true;
-      $('#prev').focus({ preventScroll: true });
+      if (!window.WebGLRenderingContext) return false;
+      const gl = document.createElement('canvas').getContext('webgl');
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      return !!gl;
     } catch {
-      fallback();
+      return false;
     }
   };
+  const supported = motion();
 
-  // The same menu screenshot travels from the lit window to the case and back.
-  let lastTrigger = null,
-    generation = 0;
-  const canAnimate = () => !reduced.matches && typeof home.animate === 'function';
-  const ease = 'cubic-bezier(.22,.75,.22,1)';
-  async function approach() {
-    const model = $('.model'),
-      phone = $('.model .phone');
-    const dx = model.clientWidth * -0.355,
-      dy = -model.clientHeight * 0.035;
-    await Promise.all([
-      $('.facade').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.11)' }], {
-        duration: 270,
-        easing: ease,
+  home.addEventListener('animationend', () => home.classList.remove('moving'), { once: true });
+  let previous, overlay;
+  function enter(link) {
+    if (!supported || reduced.matches || !link.matches('.door') || !$('img', link).naturalWidth) return;
+
+    const scene = $('img', link).getBoundingClientRect();
+    const x = (n) => scene.x + n * scene.width,
+      y = (n) => scene.y + n * scene.height;
+    const id = link.hash.slice(6);
+    const layer = document.createElement('div');
+    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden';
+    const clone = document.createElement('div');
+    clone.style.cssText = 'position:absolute;inset:0;background:var(--blue)';
+    const quarter = $('.quarter');
+    const copy = quarter.cloneNode(true);
+    const frame = quarter.getBoundingClientRect();
+    copy.style.cssText = `position:absolute;top:${frame.y}px;left:${frame.x}px;width:${frame.width}px`;
+    for (const node of $$('[id]', copy)) {
+      node.classList.add(node.id);
+      node.removeAttribute('id');
+    }
+    const bar = $('header').cloneNode(true);
+    bar.style.top = -scrollY + 'px';
+    for (const node of $$('[id]', bar)) node.removeAttribute('id');
+    clone.append(bar, copy);
+    layer.append(clone);
+    layer.inert = true;
+    return () => {
+      overlay = layer;
+      document.body.append(layer);
+      const route = id === 'travion',
+        garage = id === 'autoservice';
+      const box = $(route ? '.route' : '.console').getBoundingClientRect();
+      const effect = document.createElement('div');
+      layer.append(effect);
+      const color = garage ? '#def6ff' : '#ffce87';
+      effect.style.cssText = `position:absolute;border:2px solid ${color};box-shadow:0 0 24px ${color}88 inset`;
+      const start = garage ? [0.066, 0.43, 0.184, 0.33] : [0.799, 0.35, 0.04, 0.39];
+      const [a, b, w, h] = start;
+      const from = {
+        left: x(a) + 'px',
+        top: y(b) + 'px',
+        width: scene.width * w + 'px',
+        height: scene.height * h + 'px',
+      };
+      if (garage) {
+        const gate = effect.cloneNode();
+        layer.append(gate);
+        gate.style.background = 'repeating-linear-gradient(#485763,#28333c 14px,#101923 16px)';
+        gate.animate(
+          [
+            { ...from, height: scene.height * 0.11 + 'px' },
+            { ...from, height: '0px' },
+          ],
+          180,
+        );
+      }
+      if (route) {
+        effect.style.border = 'none';
+        effect.innerHTML =
+          '<svg style="width:100vw;height:100vh"><path stroke="#f1c47f" stroke-width="4"/></svg>';
+        const curve = $('path', effect);
+        const path = (a, b, c, d, e, f) => `path("M${a} ${b} Q${c} ${d} ${e} ${f}")`;
+        const origin = path(x(0.55), y(0.98), x(0.42), y(0.79), x(0.69), y(0.69));
+        curve.animate(
+          [
+            { d: origin },
+            { d: origin, offset: 0.25 },
+            { d: path(box.x, box.y, box.x, box.y + 55, box.x, box.bottom) },
+          ],
+          { duration: 540, fill: 'forwards' },
+        );
+      } else
+        effect.animate(
+          [
+            from,
+            { ...from, offset: 0.22 },
+            {
+              left: box.x + 'px',
+              top: box.y + 'px',
+              width: box.width + 'px',
+              height: box.height + 'px',
+            },
+          ],
+          { duration: 515, fill: 'forwards', easing: 'ease-in-out' },
+        );
+      if (!route) {
+        const mask = (l, t, r, d) =>
+          `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${l}px ${t}px,${r}px ${t}px,${r}px ${d}px,${l}px ${d}px,${l}px ${t}px)`;
+        const hole = mask(x(a), y(b), x(a + w), y(b + h));
+        clone.animate(
+          [{ clipPath: hole }, { clipPath: mask(box.left, box.top, box.right, box.bottom) }],
+          { delay: 110, duration: 405, fill: 'forwards', easing: 'ease-in-out' },
+        );
+      }
+      clone.animate([{ opacity: 1 }, { opacity: 0 }], {
+        delay: route ? 190 : 350,
+        duration: route ? 330 : 210,
         fill: 'forwards',
-      }).finished,
-      phone.animate(
-        [{ transform: 'rotate(5deg)' }, { transform: `translate(${dx}px,${dy}px) rotate(0) scale(.8)` }],
-        { duration: 270, easing: ease, fill: 'forwards' },
-      ).finished,
-    ]);
+      });
+      layer.animate([{ opacity: 1 }, { opacity: 0 }], { delay: 505, duration: 130 }).onfinish = () =>
+        layer.remove();
+    };
   }
-  function clearApproach() {
-    for (const node of $$('.model img,.model .phone')) node.getAnimations().forEach((a) => a.cancel());
-  }
-  function alignPhone(from, node, back = false) {
-    if (!from || !node || from.bottom < 0 || from.top > innerHeight) return;
-    const to = node.getBoundingClientRect();
-    if (to.bottom < 0 || to.top > innerHeight || !to.width) return;
-    const dx = from.x - to.x + (from.width - to.width) / 2,
-      dy = from.y - to.y + (from.height - to.height) / 2;
-    node.animate(
-      [
-        { transform: `translate(${dx}px,${dy}px) scale(${from.width / to.width})` },
-        { transform: back ? 'rotate(5deg)' : 'none' },
-      ],
-      { duration: compact.matches ? 220 : back ? 420 : 470, easing: ease },
-    );
-  }
-  history.scrollRestoration = 'manual';
-  const currentCase = () => cases.find((c) => location.hash === '#case-' + c.id);
-  function render(state = {}, restore = false, from = null) {
+  function render(state, transition) {
+    overlay?.remove();
+    home.classList.remove('moving');
     if (dialog.open) dialog.close();
-    const c = currentCase(),
-      returning = !c && !view.hidden;
-    const source =
-      returning && state?.store && canAnimate() ? $('#stage .phone')?.getBoundingClientRect() : null;
+    const c = location.hash.startsWith('#case-') && current();
     home.hidden = !!c;
     view.hidden = !c;
     document.title = c ? c.n + ' · QISONA' : title;
     if (c) {
-      showCase(c, restore ? state?.step || 0 : 0);
-      scrollTo(0, restore ? state?.y || 0 : 0);
-      $('#return').focus({ preventScroll: true });
-      if (from) alignPhone(from, $('#stage .phone'));
-      else if (canAnimate())
-        $('.showcase').animate(
-          [
-            { opacity: 0.7, transform: 'translateY(8px)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: compact.matches ? 190 : 300 },
-        );
+      previous = c.id;
+      showCase(c, state?.step || 0);
+      scrollTo(0, state?.y || 0);
+      (document.getElementById(state?.trigger) || $('#return')).focus({ preventScroll: true });
+      transition?.();
     } else {
       view.replaceChildren();
       const target = document.getElementById(location.hash.slice(1)) || document.body;
       if (target.tagName === 'DETAILS') target.open = true;
-      if (restore && state?.y != null) {
-        if (state.selection != null && selection !== state.selection) move(state.selection);
-        scrollTo(0, state.y);
-        if (returning && lastTrigger?.isConnected) lastTrigger.focus({ preventScroll: true });
-      } else if (target === document.body) scrollTo(0, 0);
+      if (state?.y != null) scrollTo(0, state.y);
       else target.scrollIntoView();
-      if (source) alignPhone(source, $('.model .phone'), true);
+      const trigger = state?.trigger ? document.getElementById(state.trigger) : target;
+      if (trigger?.matches('a,button')) trigger.focus({ preventScroll: true });
+      entrances.forEach((a) => a.classList.toggle('visited', a.id === 'door-' + previous));
     }
   }
-  async function go(a) {
-    const hash = a.hash;
-    const id = ++generation;
-    if (a.id === 'return' && history.state?.internal) {
-      history.back();
+  function go(link, source = link) {
+    if (link.id === 'return' && history.state?.internal) return history.back();
+    if (link.id === 'return') {
+      const dest = document.getElementById(link.hash.slice(1));
+      history.replaceState({}, '', link.hash);
+      render({});
+      dest?.scrollIntoView({ block: 'center' });
       return;
     }
-    const store = a.id === 'store';
-    if (!store) clearApproach();
     const step = Math.max(
       0,
-      $$('.tabs button').findIndex((b) => b.getAttribute('aria-pressed') === 'true'),
+      $$('.tabs button').findIndex((b) => b.ariaPressed === 'true'),
     );
-    history.replaceState({ ...history.state, y: scrollY, selection, store, step }, '');
-    if (!home.hidden) lastTrigger = a;
-    let from;
-    if (store && canAnimate()) {
-      if (!compact.matches) await approach().catch(() => {});
-      if (id !== generation) return;
-      from = $('.model .phone').getBoundingClientRect();
-    }
-    clearApproach();
-    const state = { internal: hash.startsWith('#case-') };
-    if (location.hash !== hash) history.pushState(state, '', hash);
-    render(state, false, from);
+    history.replaceState({ ...history.state, y: scrollY, step, trigger: source.id }, '');
+    const transition = source === link ? enter(link) : null;
+    const state = { internal: link.hash.startsWith('#case-') };
+    if (location.hash !== link.hash) history.pushState(state, '', link.hash);
+    render(state, transition);
   }
+  $$('.spread a').forEach((link) => (link.id = 'work-' + link.hash.slice(6)));
+  $('#surprise').onclick = (e) => {
+    const options = entrances.filter((a) => a.id !== 'door-' + previous);
+    go(options[Math.floor(Math.random() * options.length)], e.currentTarget);
+  };
   document.addEventListener('click', (e) => {
     if (!menu.contains(e.target)) toggleMenu(false);
     const a = e.target.closest('a[href^="#"]');
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0)
-      return;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     e.preventDefault();
-    if (a.id === 'open' && street) street.open(selection);
-    else go(a);
+    go(a);
   });
-  window.addEventListener('popstate', (e) => {
-    generation++;
-    clearApproach();
-    render(e.state, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !dialog.open && !view.hidden && !menu.matches(':focus'))
+      $('#return').click();
   });
-  render(history.state, true);
+  window.addEventListener('popstate', (e) => render(e.state));
+  render(history.state);
+  if (supported && !location.hash && !history.state?.seen) {
+    home.classList.add('moving');
+    history.replaceState({ ...history.state, seen: true }, '');
+  }
 })();
