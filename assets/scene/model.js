@@ -1,9 +1,9 @@
-import shell from './car.js';
+
 import * as T from './three.module.min.js';
 import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
 import { Reflector } from './Reflector.js';
 const pi = Math.PI;
-export function build(scene) {
+export function build(scene,shell) {
   let seed = 938;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cube = new T.BoxGeometry(),
@@ -110,7 +110,7 @@ export function build(scene) {
     c.fillStyle = l;
     c.fillRect(0, 0, w, h);
   });
-  scene.fog = new T.Fog(0x293f5d, 45, 106);
+  scene.fog = new T.Fog(0x244043, 45, 106);
   scene.add(new T.HemisphereLight(0xc3deff, 0x64473b, 1.35));
   put(scene, new T.DirectionalLight(0xbcdcff, 2.1), -10, 18, -9);
   let noise = texture(512, 512, (c) => {
@@ -124,8 +124,8 @@ export function build(scene) {
   noise.colorSpace = T.NoColorSpace;
   let shader = Reflector.ReflectorShader;
   let wet = new Reflector(new T.PlaneGeometry(200, 200), {
-    textureWidth: 640,
-    textureHeight: 360,
+    textureWidth: 480,
+    textureHeight: 270,
     multisample: 0,
     shader: {
       ...shader,
@@ -149,7 +149,7 @@ gl_FragColor=vec4((vec3(.012,.017,.024)+reflected*(.19+.55*wetness))*(.28+n*.96)
   wet.material.uniforms.grain.value = noise;
   wet.rotation.x = -pi / 2;
   scene.add(wet);
-  for (let i = 0; i < 84; i++) {
+  for (let i = 0; i < 40; i++) {
     let x = rand() * 146 - 73,
       z = -44 - rand() * 54,
       h = 5 + rand() ** 2 * 16,
@@ -268,7 +268,7 @@ gl_FragColor=vec4((vec3(.012,.017,.024)+reflected*(.19+.55*wetness))*(.28+n*.96)
   part(cafe, 0, 4.26, 0, 10.42, 0.84, 8.46, dark);
   part(cafe, 0, 4.74, 0, 10.55, 0.14, 8.6, steel);
   for (let i = -5; i < 5.1; i += 0.15) part(cafe, i, 4.27, 4.24, 0.03, 0.81, 0.04, steel);
-  sign(cafe, 0, 4.32, 4.29, 4.8, 0.74, 'С А Л А М У Р И', '#ffe0ac');
+  sign(cafe, 0, 4.32, 4.29, 4.8, 0.74, 'S A L A M U R I', '#ffe0ac');
   lit(cafe, 0, 3.83, 4.07, 10, 0.041, 0.08, warm);
   for (let i = -5; i <= 5; i += 2) part(cafe, i, 2, 4, 0.095, 3.85, 0.13, black);
   for (let z = -4; z < 4; z += 2) part(cafe, -5, 2, z, 0.11, 3.85, 0.11, black);
@@ -499,6 +499,40 @@ gl_FragColor=vec4((vec3(.012,.017,.024)+reflected*(.19+.55*wetness))*(.28+n*.96)
   part(shade, 0, 1.08, 0, 0.49, 1.16, 0.33, 0x351e17);
   cyl(shade, 0, 1.84, 0, 0.36, 0.43, 0x351e17);
   let sweep = pool(scene, 0, 10, 7, 5, ice, 0.55);
+  // Freight hall with northlights, external trusses and loading yard.
+  const hall=group(scene,1,0,-21,-.19);
+  round(hall,0,3.8,0,23,7.6,7,0x394342,.12);
+  for(let j=-10;j<=10;j+=4){
+    part(hall,j,8.48,0,4.52,.23,7.45,0x6a7574,0,'metal',cube,0,.39);
+    part(hall,j+1.94,8.43,0,.12,1.82,7,steel);
+    for(let k=0;k<8;k++){
+      lit(hall,j-1.6+k*.46,6.43,3.53,.39,1.23,.04,k%3?0xffbe72:0x9a7046);
+      if(k>0)lit(hall,j+1.96,8.35,k*.83-3.5,.04,1.34,.73,0xc19156);
+    }
+    for(let k=0;k<13;k++)part(hall,j-1.95+k*.31,2.77,3.52,.065,5.48,.13,steel);
+    part(hall,j-1.92,4,3.65,.21,8.1,.19,0xc75b2f);
+  }
+  for(const x of [-9,-7.7]){
+    cyl(hall,x,7,-1,.88,14,steel);
+    for(let i=8;i<14;i++)cyl(hall,x,i,-1,.95,.1,black);
+    lit(hall,x,14.1,-1,.23,.22,red);
+  }
+  for(let n=0;n<3;n++)for(const side of [-1,1]){
+    let rib=group(garage,(n-1)*3.95+side*.99,5.61,0);
+    part(rib,0,0,0,2.32,.14,8.65,0xa6a59d,0,'metal',cube,0,-side*.44);
+    part(rib,0,-.02,4.34,2.34,.14,.12,0xd46632,0,'solid',cube,0,-side*.44);
+    for(let k=0;k<4;k++)part(rib,(k-1.5)*.49,-side*(k-1.5)*.23-.29,4.23,.05,.57,.07,steel);
+  }
+  for(let j=0;j<20;j++)part(cafe,5.12,2.29,-3.85+j*.4,.26,4.48,.08,wood);
+  for(let x=-3;x<=3;x+=3){
+    let table=group(cafe,x,.025,5.57);
+    cyl(table,0,.54,0,.1,1,black);cyl(table,0,1.04,0,1.08,.085,wood);
+    for(let k of [-1,1]){part(table,k*.82,.55,0,.44,.15,.45,wood);part(table,k*.82,.27,0,.1,.54,.11,black)}
+    lit(table,0,1.21,0,.13,.26,.13,warm);glow(table,0,1.26,0,1.5,1.5,warm,.53);
+  }
+  for(let i=0;i<9;i++)part(scene,-4+i,0.026,9.3,.51,.018,3,0x9d9f9e);
+  // Contact patches keep the blocks grounded without a second shadow pass.
+  for(const [g,w] of [[hall,30],[garage,17],[cafe,15]])pool(g,0,0,w,14,0,1.6);
   for (const [g, items] of batches)
     for (const { geom, kind, list } of items.values()) {
       let mat =
@@ -517,7 +551,7 @@ gl_FragColor=vec4((vec3(.012,.017,.024)+reflected*(.19+.55*wetness))*(.28+n*.96)
     }
   scene.updateMatrixWorld();
   return {
-    steam,
+    hall, dock, car, steam,
     shade,
     sweep,
     cab,

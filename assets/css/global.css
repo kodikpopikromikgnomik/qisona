@@ -87,3 +87,9 @@ html[lang=ka] .pitch h1,html[lang=tr] .pitch h1 {font-size:min(5.5vw,8svh);line-
   .bar,header nav {gap:12px}
   .bar .logo {font-size:21px}
 }
+@font-face{font-family:Golos;src:url(../../edition/golostext.ttf);font-display:swap;font-weight:400 700}
+@font-face{font-family:Axis;src:url(../../edition/unbounded.ttf);font-display:swap;font-weight:500}
+@font-face{font-family:Geo;src:url(../../edition/notosansgeorgian.ttf);font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF}
+body.q-page,body.q-page :is(p,a,span,select,button,summary,small,strong,b,input){font-family:Golos,Geo,sans-serif}
+body.q-page :is(h1,h2,h3){font-family:Axis,Geo,Golos,sans-serif;font-style:normal;font-weight:500;overflow-wrap:anywhere;letter-spacing:-.04em}
+body.q-page:lang(ka) :is(h1,h2,h3){letter-spacing:normal}

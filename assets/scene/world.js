@@ -1,3 +1,4 @@
+import shell from './car.js';
 import { match } from './match.js';
 import * as T from './three.module.min.js';
 import { build } from './model.js';
@@ -26,7 +27,7 @@ export function create(set, links, state, context) {
     wet,
     lights,
     gates,
-  } = build(scene);
+  } = build(scene,shell);
   const loc = [garage, truck, cafe];
   const world = (i, ...a) => (i < 0 ? V(...a) : [...loc, card][i].localToWorld(V(...a)));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
