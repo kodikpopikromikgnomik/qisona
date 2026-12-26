@@ -1,89 +1,146 @@
 import * as T from '../assets/scene/three.module.min.js';
-import {build} from '../assets/scene/model.js';
+import {build, sites} from './district.js';
 const V=(...a)=>new T.Vector3(...a);
-const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
+const {smoothstep,lerp,clamp}=T.MathUtils;
+const {sin,cos,abs,PI}=Math;
+
 export function create(box,pins,fail,shell){
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.12,215);
- const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
- const canvas=renderer.domElement;
- const m=build(scene,shell), sky=scene.background, ink=new T.Color(0xf6efde);
- const grid=new T.GridHelper(100,50,0x9d674f,0x9c9b8e);
- grid.position.y=-.018;scene.add(grid);
- const model=new T.Group();
- for(const child of [...scene.children])if(!child.isLight&&child!==m.wet&&child!==grid)model.add(child);
- scene.add(model);
- const graphite=new T.MeshBasicMaterial({color:0x353d37,wireframe:true});
- const surfaces=[],lights=[];
- scene.traverse(o=>{
-   if(o.isInstancedMesh)surfaces.push([o,o.material]);
-   if(o.isPointLight)lights.push([o,o.intensity]);
- });
- const origin=m.truck.position.clone(), targets=[m.garage,m.truck,m.cafe];
- const anchors=[V(0,5.8,3),V(0,4,0),V(0,4.7,3)];
- let active=false,visible=false,raf=0,frameTime=0,quality=1,slow=0,loaded=false;
- let progress=0,focus=-1,flight=0,bay=0,drive=0,gate=0,alive=true,hold=0;
- const schedule=()=>{if(active&&visible&&alive&&!document.hidden&&!raf)raf=requestAnimationFrame(draw)};
- const resize=()=>{
-   const w=box.clientWidth,h=box.clientHeight;
-   if(!w||!h)return;
-   camera.aspect=w/h;
-   renderer.setPixelRatio(Math.min(1.45,devicePixelRatio,1100/w)*quality);
-   renderer.setSize(w,h,false);camera.updateProjectionMatrix();schedule();
- };
- function draw(now){
-   raf=0;if(!active||!visible||document.hidden||!alive)return;
-   const dt=now-frameTime;frameTime=now;
-   if(dt>70&&dt<12000&&++slow>=3){
-     slow=0;if(quality>.62){quality*=.74;resize()}else hold=1;
-   }
-   const t=now*.001,p=progress,dusk=smooth(.19,.76,p),plan=p<.185;
-   model.scale.y=.035+.965*smooth(.01,.65,p);
-   grid.visible=p<.5;m.wet.visible=!plan;
-   scene.background=plan?ink:sky;
-   scene.fog.color.copy(ink).lerp(new T.Color(0x223b42),dusk);
-   scene.fog.near=42+20*(1-dusk);scene.fog.far=91;
-   for(const [o,mat] of surfaces){
-     o.material=plan?graphite:mat;
-     if(!plan&&mat.emissive)mat.emissive.copy(ink).multiplyScalar(.62*(1-dusk));
-   }
-   for(const [o,v] of lights)o.intensity=v*(.08+.92*dusk);
-   for(const lamp of scene.children.filter(o=>o.isHemisphereLight))lamp.intensity=3.1-dusk*1.72;
-   const x=(1-p)*11, z=Math.max(42,78/camera.aspect);
-   const from=V(x,61-44*smooth(.02,1,p),z*(.52+.48*smooth(0,.95,p)));
-   const look=V(0,1.4,-2);
-   if(focus>=0){
-     let dest=[V(-8,5.6,15),V(-8,7.5,7),V(8,4,15)][focus];
-     from.lerp(dest,flight);look.lerp([V(-14,2.6,5),V(0,2,-10),V(13,2.2,5)][focus],flight);
-   }
-   camera.position.copy(from);camera.lookAt(look);camera.updateMatrixWorld();
-   const travel=drive?3.4:1.55+1.5*Math.sin(t*.48);
-   m.truck.position.copy(origin).add(V(-.867,0,.497).multiplyScalar(travel*dusk));
-   m.wheels.forEach(({rim})=>rim.rotation.x=travel/.55);
-   m.car.position.x=bay===3?3:-3;
-   m.gates.forEach((g,i)=>g.position.y=(i===1&&bay!==3?-.63:0)+.72*(focus===0?flight:smooth(.35,.91,p)));
-   m.pendant.intensity*=1+.04*Math.sin(t*.7);m.shade.position.x=Math.sin(t*.44)*2.5;
-   m.steam.visible=false;m.sweep.visible=false;
-   renderer.render(scene,camera);
-   pins.forEach((el,i)=>{
-     let v=targets[i].localToWorld(anchors[i].clone()).project(camera);
-     el.style.left=Math.min(92,Math.max(8,50+50*v.x))+'%';
-     el.style.top=Math.min(87,Math.max(12,48-50*v.y))+'%';
-   });
-   if(!loaded){box.append(canvas);loaded=true}
-   box.classList.add('ready');
-   if(p>.6&&!hold&&focus<0)schedule();
- }
- const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()});
- io.observe(box);
- new ResizeObserver(resize).observe(box);
- document.addEventListener('visibilitychange',schedule);
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;fail()});
- resize();
- return {
-  update(p,on){progress=p;active=on&&p>.005;box.classList.toggle('ready',active&&loaded);if(!active)pins.forEach(el=>{el.style.left='';el.style.top=''});schedule()},
-  focus(id,k){focus=id;flight=k;schedule()},
-  state(n,route){bay=n;drive=route;schedule()}
- }
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,220);
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+  const canvas=renderer.domElement;
+  const {exposure,traffic,pool,shade,shutter}=build(scene,shell);
+  scene.background=new T.Color(0x101a2d);
+  const sky=new T.HemisphereLight(0x9dbcff,0xd1a878,1.35);
+  const key=new T.DirectionalLight(0xffeddb,3.8);
+  const rim=new T.DirectionalLight(0x84b9ff,1.26);
+  key.position.set(-23,32,14);
+  rim.position.set(6,9,-18);
+  key.castShadow=true;
+  Object.assign(key.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:.5,far:90});
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.mapSize.setScalar(2048);
+  key.shadow.normalBias=.028;
+  key.shadow.bias=-.00015;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  renderer.shadowMap.needsUpdate=true;
+  scene.add(sky,key,rim);
+  const grid=new T.GridHelper(180,90,0x557191,0x354862);
+  grid.position.y=-1.52;
+  grid.material.transparent=true;
+  scene.add(grid);
+  const anchors=sites.map(([x,y,z])=>V(x,y+.35,z));
+  const bounds=[];
+  for(const s of [-1,1])for(const sign of [-1,1])bounds.push(V(29*s,-1.5,16.5*sign));
+  for(const [x,y,z] of sites)for(const s of [-1,1])for(const sign of [-1,1])bounds.push(V(x+s*4,y+1,z+4*sign));
+
+  let active=false,visible=false,raf=0,loaded=false,alive=true;
+  let progress=0,focus=-1,flight=0,drive=0,bay=0,angle=0,drag=null;
+  let w=1,h=1,last=0,clock=0,slow=0,idle=false;
+  const schedule=()=>{if(active&&visible&&alive&&!document.hidden&&!raf)raf=requestAnimationFrame(draw)};
+  function resize(){
+    if(!box.clientWidth||!box.clientHeight)return;
+    w=box.clientWidth;h=box.clientHeight;
+    // Maintain at least CSS resolution. Slow GPUs reduce idle animation, not sharpness.
+    renderer.setPixelRatio(Math.max(1,Math.min(devicePixelRatio,2.5,Math.sqrt(4e6/(w*h)))));
+    renderer.setSize(w,h,false);
+    schedule();
+  }
+  function frame(){
+    const a=w/h,portrait=a<.93;
+    const k=smoothstep(progress,0,.98);
+    const yaw=lerp((portrait?-PI/2:0)+k*(portrait?.11:.32)+angle,.38,flight);
+    const tilt=lerp(lerp(1.55,portrait?1.06:.57,k),.41,flight);
+    const aim=V();
+    if(focus>=0){
+      const [x,y,z]=sites[focus];
+      aim.set(x,y*.46,z).multiplyScalar(flight);
+    }
+    camera.position.set(sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)).multiplyScalar(110);
+    camera.lookAt(0,0,0);
+    camera.updateMatrixWorld();
+    // Fit the projected silhouette, including the roofs on both sides of the avenue.
+    let low=Infinity,high=-Infinity,half=0;
+    const u=V();
+    for(const point of bounds){
+      u.copy(point).applyMatrix4(camera.matrixWorldInverse);
+      low=Math.min(low,u.y);high=Math.max(high,u.y);half=Math.max(half,abs(u.x));
+    }
+    const offset=(low+high)*.5*(1-flight);
+    const base=Math.max((high-low)*.56,half*1.04/a);
+    const size=lerp(base,Math.max(7.5,7/a),flight);
+    Object.assign(camera,{top:offset+size,bottom:offset-size,left:-size*a,right:size*a});
+    camera.position.add(aim);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    pins.forEach((pin,i)=>{
+      u.copy(anchors[i]).project(camera);
+      pin.style.left=clamp(w*(.5+.5*u.x),22,w-22)+'px';
+      pin.style.top=clamp(h*(.5-.5*u.y)-14,23,h-23)+'px';
+    });
+  }
+  function draw(now){
+    raf=0;
+    if(!active||!visible||document.hidden||!alive)return;
+    const dt=now-last;
+    if(idle&&dt>88)slow++;
+    else if(dt<50&&slow)slow--;
+    last=now;
+    clock+=Math.min(dt,100)*.001;
+    exposure.value=smoothstep(progress,.025,.78);
+    shade.opacity=.87*exposure.value;
+    pool.opacity=.57*smoothstep(progress,.38,.99);
+    grid.material.opacity=.56-.4*exposure.value;
+    key.intensity=4.2-2.85*smoothstep(progress,.57,1);
+    sky.intensity=1.6-.9*smoothstep(progress,.6,1);
+    // Retract the slats into the housing without piercing the skylights.
+    shutter.scale.y=1-(bay===3?0:.89)*exposure.value;
+    shutter.position.y=2.7*(1-shutter.scale.y);
+    traffic.forEach((car,i)=>{
+      const s=i?-1:1;
+      const x=(clock*(i?2.45:drive?4:2)+i*21+10)%60-30;
+      car.position.set(s*x,.025,s*.99);
+      car.scale.setScalar(clamp(28-abs(x),.001,1));
+    });
+    frame();
+    renderer.render(scene,camera);
+    if(!loaded){
+      loaded=true;
+      box.append(canvas);
+      box.classList.add('ready');
+    }
+    idle=progress>.6&&slow<4&&focus<0;
+    if(idle)schedule();
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,angle};
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag||!e.isPrimary)return;
+    angle=clamp(drag.angle+(drag.x-e.clientX)/w,-.78,.53);
+    schedule();
+  });
+  canvas.addEventListener('lostpointercapture',()=>drag=null);
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;fail()});
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(box);
+  new ResizeObserver(resize).observe(box);
+  document.addEventListener('visibilitychange',schedule);
+  resize();
+  return {
+    update(p,on){
+      if(progress===p&&active===on)return;
+      progress=p;
+      active=on;
+      box.classList.toggle('ready',active&&loaded);
+      if(!active)pins.forEach(el=>{el.style.left='';el.style.top=''});
+      schedule();
+    },
+    focus(id,k){focus=id;flight=k;schedule()},
+    state(n,route){bay=n;drive=route;schedule()}
+  };
 }
 // Fixed glTF 2.0 layout of the two Blender shell primitives exported for Atlas.
 export async function coupe(){

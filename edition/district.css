@@ -1,0 +1,59 @@
+#journey .plate .drawing{align-self:stretch;height:calc(100% - 62px)}
+.plate .drawing .stage {container-type:size;background:#101a2d;overflow:hidden}
+.plate .drawing .stage::before,.plate .drawing .stage::after{display:none}
+.plate .drawing #render{mask-image:none}
+.plate .drawing #render.ready{pointer-events:auto}
+#render canvas{cursor:grab;touch-action:pan-y pinch-zoom}
+#render canvas:active{cursor:grabbing}
+.plate #pins a:nth-child(n){
+  box-sizing:border-box; width:44px;height:44px;min-height:44px;
+  color:#101a2d;font:600 12px/1 monospace;letter-spacing:-.03em;
+}
+.plate #pins a:nth-child(n)::before{
+  inset:10px 8px;border-radius:0;background:#d4ec54;
+  box-shadow:0 2px 6px #101a2d44;
+}
+.plate #pins a::after{height:11px;top:34px;background:#d4ec54}
+.plate #pins a:is(:hover,:focus-visible){z-index:3;outline-color:#f3f1eb}
+.plate #pins a:is(:hover,:focus-visible)::before{background:#f3f1eb}
+/* Use a fitted coordinate space for static pins. Percentage anchors track the
+   actual photograph, including letterboxing at extra-wide and tablet widths. */
+#render:not(.ready) + #pins {
+  width:min(100cqw,189.474cqh);
+  height:min(100cqh,52.778cqw);
+  margin:auto;
+  background:center/contain no-repeat url(district.webp);
+}
+.plate #render:not(.ready) + #pins a:nth-child(n){
+  left:var(--sx);top:calc(var(--sy) - 14px);
+}
+#pins a:nth-child(1){--sx:18.54%;--sy:45.92%}
+#pins a:nth-child(2){--sx:25.56%;--sy:21.18%}
+#pins a:nth-child(3){--sx:37.15%;--sy:52.63%}
+#pins a:nth-child(4){--sx:74.44%;--sy:60.13%}
+#pins a:nth-child(5){--sx:44.24%;--sy:14.08%}
+#pins a:nth-child(6){--sx:55.76%;--sy:57.11%}
+#pins a:nth-child(7){--sx:62.85%;--sy:31.58%}
+#pins a:nth-child(8){--sx:81.46%;--sy:31.18%}
+@container (aspect-ratio < 93/100) {
+  #render:not(.ready) + #pins {
+    width:min(100cqw,56.522cqh);
+    height:min(100cqh,176.923cqw);
+    background-image:url(district-sm.webp);
+  }
+  #pins a:nth-child(1){--sx:63.85%;--sy:73.48%}
+  #pins a:nth-child(2){--sx:24.87%;--sy:70.43%}
+  #pins a:nth-child(3){--sx:67.69%;--sy:56.67%}
+  #pins a:nth-child(4){--sx:75.13%;--sy:21.45%}
+  #pins a:nth-child(5){--sx:28.72%;--sy:49.57%}
+  #pins a:nth-child(6){--sx:71.28%;--sy:39.28%}
+  #pins a:nth-child(7){--sx:32.31%;--sy:36.09%}
+  #pins a:nth-child(8){--sx:36.15%;--sy:17.1%}
+}
+.plate #pins a:is(:hover,:focus-visible)::after {
+  content:attr(aria-label);height:auto;top:auto;bottom:88%;
+  padding:.55em .8em;white-space:nowrap;line-height:1.2;
+  width:max-content;font-family:var(--type);background:#f3f1eb;
+}
+/* Avoid competing with the portal for loading bandwidth on first paint. */
+.drawing[inert] #render:not(.ready) + #pins{background-image:none}
