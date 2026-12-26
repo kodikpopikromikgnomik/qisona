@@ -1,0 +1,12 @@
+/* Local dependencies for the archived product demos. Fontsource 6.0.0, SIL OFL 1.1. */
+@font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:swap;src:url(inter-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:100 900;font-style:normal;font-display:swap;src:url(inter-cyrillic.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:"Inter Tight";font-weight:100 900;font-style:normal;font-display:swap;src:url(inter-tight-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:100 900;font-style:normal;font-display:swap;src:url(inter-tight-cyrillic.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:"Playfair Display";font-weight:400 900;font-style:italic;font-display:swap;src:url(playfair-display-latin.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:400 900;font-style:italic;font-display:swap;src:url(playfair-display-cyrillic.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:"Prata";font-weight:400;font-style:normal;font-display:swap;src:url(prata-latin.woff2) format("woff2")}
+@font-face{font-family:"Prata";font-weight:400;font-style:normal;font-display:swap;src:url(prata-cyrillic.woff2) format("woff2");unicode-range:U+0400-04FF}
+@font-face{font-family:"Marcellus SC";font-weight:400;font-style:normal;font-display:swap;src:url(marcellus-sc-latin.woff2) format("woff2")}
+@font-face{font-family:"Onest";font-weight:100 900;font-style:normal;font-display:swap;src:url(../../assets/fonts/onest-latin.woff2) format("woff2")}
+@font-face{font-family:"Onest";font-weight:100 900;font-style:normal;font-display:swap;src:url(../../assets/fonts/onest-cyrillic.woff2) format("woff2");unicode-range:U+0400-04FF}
