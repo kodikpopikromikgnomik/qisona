@@ -5,15 +5,16 @@ const {smoothstep,lerp,clamp}=T.MathUtils;
 const {sin,cos,abs,PI}=Math;
 
 export function create(box,pins,fail,shell){
-  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,220);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(26,1,.25,480);
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
   const canvas=renderer.domElement;
   const {exposure,traffic,pool,shade,shutter}=build(scene,shell);
   scene.background=new T.Color(0x101a2d);
-  const sky=new T.HemisphereLight(0x9dbcff,0xd1a878,1.35);
-  const key=new T.DirectionalLight(0xffeddb,3.8);
-  const rim=new T.DirectionalLight(0x84b9ff,1.26);
-  key.position.set(-23,32,14);
+  scene.fog=new T.Fog(0x1a2c46,80,150);
+  const sky=new T.HemisphereLight(0xaccdff,0xbca88e,1.35);
+  const key=new T.DirectionalLight(0xf5f8ff,3.8);
+  const rim=new T.DirectionalLight(0x84adff,.92);
+  key.position.set(-25,22,18);
   rim.position.set(6,9,-18);
   key.castShadow=true;
   Object.assign(key.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:.5,far:90});
@@ -27,12 +28,12 @@ export function create(box,pins,fail,shell){
   renderer.shadowMap.needsUpdate=true;
   scene.add(sky,key,rim);
   const grid=new T.GridHelper(180,90,0x557191,0x354862);
-  grid.position.y=-1.52;
+  grid.position.y=.018;
   grid.material.transparent=true;
   scene.add(grid);
   const anchors=sites.map(([x,y,z])=>V(x,y+.35,z));
   const bounds=[];
-  for(const s of [-1,1])for(const sign of [-1,1])bounds.push(V(29*s,-1.5,16.5*sign));
+  for(const s of [-1,1])for(const sign of [-1,1])bounds.push(V(26*s,0,13*sign));
   for(const [x,y,z] of sites)for(const s of [-1,1])for(const sign of [-1,1])bounds.push(V(x+s*4,y+1,z+4*sign));
 
   let active=false,visible=false,raf=0,loaded=false,alive=true;
@@ -50,33 +51,42 @@ export function create(box,pins,fail,shell){
   function frame(){
     const a=w/h,portrait=a<.93;
     const k=smoothstep(progress,0,.98);
-    const yaw=lerp((portrait?-PI/2:0)+k*(portrait?.11:.32)+angle,.38,flight);
-    const tilt=lerp(lerp(1.55,portrait?1.06:.57,k),.41,flight);
+    const yaw=lerp((portrait?-PI/2:0)+k*(portrait?.138:.205)+angle,.27,flight);
+    const tilt=lerp(lerp(1.55,portrait?.806:.47,k),.31,flight);
     const aim=V();
     if(focus>=0){
       const [x,y,z]=sites[focus];
-      aim.set(x,y*.46,z).multiplyScalar(flight);
+      aim.set(x,y*.42,z).multiplyScalar(flight);
     }
-    camera.position.set(sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)).multiplyScalar(110);
+    const distance=lerp(lerp(185,portrait?119:91,k),25,flight);
+    camera.position.set(sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)).multiplyScalar(distance);
     camera.lookAt(0,0,0);
     camera.updateMatrixWorld();
-    // Fit the projected silhouette, including the roofs on both sides of the avenue.
-    let low=Infinity,high=-Infinity,half=0;
+    // Fit the silhouette on a unit-distance projection plane. Close views travel
+    // towards the shopfront, so the adjacent facades move in parallax.
+    let low=Infinity,high=-Infinity,left=Infinity,right=-Infinity;
     const u=V();
     for(const point of bounds){
       u.copy(point).applyMatrix4(camera.matrixWorldInverse);
-      low=Math.min(low,u.y);high=Math.max(high,u.y);half=Math.max(half,abs(u.x));
+      u.multiplyScalar(-1/u.z);
+      low=Math.min(low,u.y);high=Math.max(high,u.y);
+      left=Math.min(left,u.x);right=Math.max(right,u.x);
     }
-    const offset=(low+high)*.5*(1-flight);
-    const base=Math.max((high-low)*.56,half*1.04/a);
-    const size=lerp(base,Math.max(7.5,7/a),flight);
-    Object.assign(camera,{top:offset+size,bottom:offset-size,left:-size*a,right:size*a});
+    const centerY=(low+high)*.5*(1-flight),centerX=(left+right)*.5*(1-flight);
+    const base=Math.max((high-low)*.545,(right-left)*.534/a);
+    const size=lerp(base,Math.max(6.7,6.6/a)/distance,flight);
     camera.position.add(aim);
     camera.updateMatrixWorld();
-    camera.updateProjectionMatrix();
+    camera.fov=Math.atan(size)*360/PI;
+    camera.aspect=a;
+    camera.setViewOffset(w,h,centerX*w/(size*2*a),-centerY*h/(size*2),w,h);
+    scene.fog.near=distance-6;
+    scene.fog.far=distance+44;
     pins.forEach((pin,i)=>{
       u.copy(anchors[i]).project(camera);
-      pin.style.left=clamp(w*(.5+.5*u.x),22,w-22)+'px';
+      const x=clamp(w*(.5+.5*u.x),22,w-22);
+      pin.style.left=x+'px';
+      pin.style.setProperty('--shift',clamp(x,65,w-65)-x+'px');
       pin.style.top=clamp(h*(.5-.5*u.y)-14,23,h-23)+'px';
     });
   }
@@ -90,18 +100,19 @@ export function create(box,pins,fail,shell){
     clock+=Math.min(dt,100)*.001;
     exposure.value=smoothstep(progress,.025,.78);
     shade.opacity=.87*exposure.value;
-    pool.opacity=.57*smoothstep(progress,.38,.99);
-    grid.material.opacity=.56-.4*exposure.value;
-    key.intensity=4.2-2.85*smoothstep(progress,.57,1);
-    sky.intensity=1.6-.9*smoothstep(progress,.6,1);
+    pool.opacity=.79*smoothstep(progress,.38,.99);
+    grid.material.opacity=.56*(1-exposure.value);
+    grid.visible=grid.material.opacity>0;
+    key.intensity=2.96-2.26*smoothstep(progress,.57,1);
+    sky.intensity=1.38-.92*smoothstep(progress,.6,1);
     // Retract the slats into the housing without piercing the skylights.
     shutter.scale.y=1-(bay===3?0:.89)*exposure.value;
     shutter.position.y=2.7*(1-shutter.scale.y);
     traffic.forEach((car,i)=>{
-      const s=i?-1:1;
-      const x=(clock*(i?2.45:drive?4:2)+i*21+10)%60-30;
-      car.position.set(s*x,.025,s*.99);
-      car.scale.setScalar(clamp(28-abs(x),.001,1));
+      const s=i%2?-1:1;
+      const x=(clock*[drive?4:2,2.45,3.55,3.12][i]+[59,72,86,60][i])%152-76;
+      car.position.set(s*x,.025,s*(i>1?15.06:.99));
+      car.scale.setScalar(clamp(76-abs(x),.001,1));
     });
     frame();
     renderer.render(scene,camera);
@@ -135,7 +146,7 @@ export function create(box,pins,fail,shell){
       progress=p;
       active=on;
       box.classList.toggle('ready',active&&loaded);
-      if(!active)pins.forEach(el=>{el.style.left='';el.style.top=''});
+      if(!active)pins.forEach(el=>{el.style.left='';el.style.top='';el.style.removeProperty('--shift')});
       schedule();
     },
     focus(id,k){focus=id;flight=k;schedule()},
