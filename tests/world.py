@@ -29,6 +29,7 @@ with sync_playwright() as pw:
                 assert p.input_value('#place') == city and p.input_value('#format') == 'local'
             p.fill('#nm','Studio & Co')
             p.fill('#task','A & B # 1?')
+            if not p.is_visible('#out'):p.click('#draft summary')
             for selector, key in [('#tgl','text'), ('#emailDraft','body')]:
                 link = p.get_attribute(selector,'href')
                 assert parse_qs(urlparse(link).query)[key][0] == p.inner_text('#out')

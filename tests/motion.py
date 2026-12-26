@@ -27,7 +27,7 @@ with sync_playwright() as pw:
               const warnings=[]
               if(document.body.scrollWidth>innerWidth)warnings.push('overflow')
               if(!r('.portal').width||!r('.portal').height)warnings.push('portal')
-              if(r('.copy .actions').bottom>r('.legend').top)warnings.push('actions')
+              if(r('.prompts').bottom>r('#works').top || r('.prompts').right>innerWidth)warnings.push('actions')
               if(r('.bar').width+2<$('.bar').scrollWidth)warnings.push('nav')
               if($('#pins').children.length!==8||$('#labnav').children.length!==8)warnings.push('count')
               if(document.querySelector('#render canvas')||$('#collage').childElementCount)warnings.push('motion')
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
         for k in range(0,101,25):
             p.evaluate('k=>{tl.progress(k/100)}',k)
             shot(f'intro-{w}-{k}')
-        p.locator('#explore').click()
+        p.locator('header a[href="#street"]').evaluate('e=>e.click()')
         p.wait_for_timeout(1350)
         shot(f'fallback-{w}')
         assert p.locator('.evening').count()

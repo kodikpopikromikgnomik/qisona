@@ -170,6 +170,6 @@
       observer.disconnect();
       video.preload='metadata';
       video.src=video.dataset.src;
-    }).observe(video);
+    }).observe(el('showreel'));
   }
 })();

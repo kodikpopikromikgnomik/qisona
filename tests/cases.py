@@ -59,6 +59,7 @@ with sync_playwright() as pw:
             assert not result, (lang, width, result)
     p.set_viewport_size({"width":390, "height":844})
     p.select_option(".language select", "ru")
+    p.click("#casePanel .return")
     p.click("#row-autoservice")
     p.click(".phone")
     p.click("#content button")
@@ -73,6 +74,7 @@ with sync_playwright() as pw:
     for _ in range(3):
         p.click("#do")
     p.click("#reset")
+    p.goto(base+"?lang=ru#lab")
     for n, project in enumerate(ids):
         p.click(f'#labnav [data-lab="{n}"]')
         if project == "travion":

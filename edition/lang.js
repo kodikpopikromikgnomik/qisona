@@ -3,6 +3,7 @@ window.atlasCopy = Object.fromEntries(`
 title|Сайты и CRM|Websites & CRM|საიტები და CRM|Web ve CRM
 title2|для бизнеса|for business|ბიზნესისთვის|işletmeler için
 intro|Проектируем сайты и Telegram Mini Apps. Связываем запись, заказы и оплату в одной системе.|We build websites and Telegram Mini Apps that bring bookings, orders and payments together.|ვქმნით საიტებსა და Telegram Mini Apps-ს. ჯავშნებს, შეკვეთებსა და გადახდებს ერთ სისტემაში ვაერთიანებთ.|Web siteleri ve Telegram Mini Apps geliştiriyoruz. Rezervasyon, sipariş ve ödemeleri tek sistemde topluyoruz.
+invite|Пришлите пример заказа или покажите, как сейчас ведёте запись. Вместе разберём, что можно упростить.|Send us a sample order or show us how you book appointments today. We’ll look at what we can simplify together.|გამოგვიგზავნეთ შეკვეთის მაგალითი ან გვაჩვენეთ, როგორ იღებთ ჯავშნებს. ერთად ვნახოთ, რა შეიძლება გამარტივდეს.|Bize bir sipariş örneği gönderin veya şu anda nasıl randevu aldığınızı gösterin. Neleri kolaylaştırabileceğimize birlikte bakalım.
 studio|Студия|Studio|სტუდია|Stüdyo
 briefStart|Рассказать о задаче|Tell us about your project|გვიამბეთ ამოცანის შესახებ|Projenizi anlatın
 options|Детали и формат встречи|Details and meeting preferences|დეტალები და შეხვედრის ფორმატი|Ayrıntılar ve görüşme şekli
