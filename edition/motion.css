@@ -95,3 +95,10 @@ html[lang=ka] #journey h1{letter-spacing:-.028em;line-height:1.23}
  #collage{height:100%}
 }
 .reach svg{color:var(--signal);width:18px}
+@media(max-width:480px){
+ #journey .switch{justify-content:space-between;gap:6px;overflow-wrap:normal}
+ #journey .switch a{white-space:nowrap}
+ #journey #motion{margin:0;width:44px;font-size:0;gap:0;flex:none}
+ #journey #motion:before{width:4px;height:13px}
+ #journey #motion[aria-pressed=true]:before{width:0;height:0}
+}

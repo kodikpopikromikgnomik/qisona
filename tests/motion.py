@@ -30,7 +30,7 @@ with sync_playwright() as pw:
               if(r('.copy .actions').bottom>r('.legend').top)warnings.push('actions')
               if(r('.bar').width+2<$('.bar').scrollWidth)warnings.push('nav')
               if($('#pins').children.length!==8||$('#labnav').children.length!==8)warnings.push('count')
-              if(document.querySelector('canvas#render')||$('#collage').childElementCount)warnings.push('motion')
+              if(document.querySelector('#render canvas')||$('#collage').childElementCount)warnings.push('motion')
               return warnings
             }""")
             if issues: errors.append([w,lang,issues])
@@ -39,6 +39,7 @@ with sync_playwright() as pw:
                 assert p.locator('#nav').is_visible()
                 p.keyboard.press('Escape')
                 if p.locator('#nav').is_visible(): errors.append([w,lang,'menu escape'])
+                p.locator('#hamb').blur()
             shot(f'{lang}-{w}')
     p.close()
     for w,h in [(1440,900),(390,844)]:

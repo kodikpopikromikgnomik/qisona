@@ -444,6 +444,7 @@
   let syncKey
   function sync(){
     const pos=journey.getBoundingClientRect()
+    const visible=pos.bottom>document.querySelector('header').offsetHeight+1
     progress=Math.max(0,Math.min(1,scrollY/Math.max(1,journey.offsetHeight-plate.offsetHeight)))
     const blend=paused ? Number(progress>.12) : Math.min(1,progress/.22)
     const night=blend>=.5
@@ -460,11 +461,12 @@
     $('#motion').hidden=failed
     $('#motion').setAttribute('aria-pressed',String(paused))
     $('#motion').textContent=L(paused?'resume':'pause')
+    $('#motion').ariaLabel=$('#motion').title=$('#motion').textContent
     $('#explore span').textContent=night?L('backHome'):L('explore')
     }
-    if(progress>0&&pos.bottom>0&&!staticMode)city3d.update(Math.max(0,(progress-.22)/.78),true)
+    if(progress>0&&visible&&!staticMode)city3d.update(Math.max(0,(progress-.22)/.78),true)
     else city3d?.update(0,false)
-    if(progress>0&&pos.bottom>0&&!failed&&!paused)loadCity()
+    if(progress>0&&visible&&!failed&&!paused)loadCity()
   }
   let pending=false
   const queue=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;sync()})}}
@@ -572,8 +574,8 @@
   window.addEventListener('qs-language',localize)
   localize()
   if(location.hash)requestAnimationFrame(()=>{route();const target=document.getElementById(location.hash.slice(1));if(target)target.scrollIntoView()})
-  window.addEventListener('load',()=>{
-    if(!navigator.connection?.saveData&&!location.hash)setTimeout(()=>{if(journey.getBoundingClientRect().bottom>0)loadCity()},1500)
-  })
-
+  // Wait for intent before allocating the renderer on the landing screen.
+  for(const event of ['pointerenter','focus']){
+    $('#explore').addEventListener(event,loadCity)
+  }
 })();

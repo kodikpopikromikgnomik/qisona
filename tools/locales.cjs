@@ -10,7 +10,7 @@ for(const page of ['index','web','crm','telegram']){
     const m=meta(page,lang);
     const head=`<title>${m.title}</title>
     <meta name="description" content="${m.description}" />
-    <meta name="theme-color" content="${page==='index'?'#101A2D':'#101215'}" />
+    <meta name="theme-color" content="#101A2D" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="${base}assets/img/og.jpg" />
     ${Object.entries(m).map(([k,v])=>`<meta property="og:${k}" content="${v}" />`).join('\n    ')}
