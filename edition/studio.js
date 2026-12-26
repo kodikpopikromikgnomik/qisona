@@ -4,7 +4,7 @@
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const t = window.t;
   let auto, byId, cases, title;
-  const featured = ['autoservice', 'travion', 'salamuri'];
+
   const esc = (v) =>
     String(v).replace(
       /[&<>"']/g,
@@ -97,7 +97,7 @@
       ],
     };
     byId = new Map([...D.cases, auto].map((c) => [c.id, c]));
-    cases = [...new Set([...featured, ...byId.keys()])].map((id) => byId.get(id));
+    cases = Object.keys(screens).map((id) => byId.get(id));
     auto.status = t('Собственный продукт · локальное демо');
     byId.get('travion').status = t('Демонстрационный проект');
     byId.get('salamuri').status = t('Клиентская работа');
@@ -152,17 +152,9 @@
       'Встречу может провести местный представитель QISONA. Место и время согласуем заранее.');
     if (!reduced.matches) $('.visit div').animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:230});
   }
-  function team() {
-    $$('.portrait').forEach(el=>{
-      if (el.querySelector('img')) return;
-      const name = el.nextElementSibling.textContent.split(' ');
-      el.textContent = name[0][0]+name.at(-1)[0];
-    });
-  }
-  team();
-  selectCity(selectedCity);
   $$('.atlas button').forEach(b=>b.onclick=()=>selectCity(b.dataset.place));
   $('.visit a').onclick=()=>{
+    $('#builder').open=true;
     format.value='local';
     place.value=selectedCity;
     updateFormat();
@@ -198,7 +190,7 @@
     $('#st').textContent = '';
     const t = btext();
     $('#out').textContent = t;
-    $('.mail').href='mailto:qisonaletodiani@gmail.com?body='+encodeURIComponent(t);
+    $('#emailDraft').href='mailto:qisonaletodiani@gmail.com?body='+encodeURIComponent(t);
     if (TG) {
       const a = $('#tgl');
       a.hidden = false;
@@ -239,30 +231,58 @@
     }
   });
   brender();
-  // Map uses equirectangular lon/lat on a 360 × 180 artboard.
   function aimCity(id){
-    const map=$('#earth'), index=['msk','tbs','kut'].indexOf(id);
-    const [x,y]=[[217.62,34.25],[224.8,48.28],[222.7,47.73]][index];
-    map.style.transform='translate('+(180-x*6)+'px,'+(90-y*6)+'px) scale(6)';
-    $$('#earth circle').forEach((el,i)=>el.classList.toggle('chosen',i===index));
-    clock()
+    window.worldMap.focusCity(id);
+    clock();
   }
   function clock(){
     $('.visit time').textContent=new Intl.DateTimeFormat(window.QS_LANG,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:selectedCity==='msk'?'Europe/Moscow':'Asia/Tbilisi'}).format(new Date())
   }
   setInterval(clock,15000)
-  $('#overview').onclick=()=>$('#earth').style.transform='none'
   const L=k=>window.atlasCopy[k][['ru','en','ka','tr'].indexOf(window.QS_LANG)]
   const button=(label,attrs='')=>'<button type="button" '+attrs+'>'+label+'</button>'
   const link=(href,name)=>'<a target="_blank" rel="noopener" href="'+esc(href)+'">'+name+icon('outward')+'</a>'
-  const screens={
-    autoservice:['os/orders','os/mobile'],travion:['travion','@travion'],salamuri:['s-admin-d','s-menu'],
-    gratuito:['g-site','g-mob'],ves:['ves-d','ves-m'],myata:['m-over','@myata'],chuburu:['@chuburu','c-home'],vardis:['v-ru','@vardis']
+  // One shared project order for the district, index, lab and next/previous navigation.
+  const screens = {
+    autoservice: ['os/orders', 'os/mobile'], travion: ['travion', '@travion'],
+    salamuri: ['s-admin-d', 's-menu'], gratuito: ['g-site', 'g-mob'],
+    myata: ['m-over', '@myata'], chuburu: ['@chuburu', 'c-home'],
+    vardis: ['v-ru', '@vardis'], ves: ['ves-d', 'ves-m']
   }
+  const labCopy = {
+    stock: ['Заказ и склад','Order and stock','შეკვეთა და მარაგი','Sipariş ve stok'],
+    orderState: ['Статус заказа','Order status','შეკვეთის სტატუსი','Sipariş durumu'],
+    newOrder: ['Новый','New','ახალი','Yeni'],
+    paid: ['Оплачен','Paid','გადახდილი','Ödendi'],
+    cancelled: ['Отменён','Cancelled','გაუქმებული','İptal edildi'],
+    available: ['Остаток на складе','In stock','მარაგში','Stokta'],
+    jacket: ['Кашемировое пальто · S','Cashmere coat · S','ქაშმირის პალტო · S','Kaşmir palto · S'],
+    crm: ['Изучить CRM','Explore the CRM','CRM-ის ნახვა',"CRM’i incele"],
+    cashflow: ['Касса и отчёты','Cash and reports','სალარო და ანგარიშები','Kasa ve raporlar'],
+    languages: ['Витрина и CRM','Storefront and CRM','ვიტრინა და CRM','Vitrin ve CRM'],
+    viewer: ['Обзор экранов','Screen tour','ეკრანების მიმოხილვა','Ekran turu'],
+    stills: ['Только оригинальные экраны. Выберите кадр и увеличьте детали.','Original screens only. Select an image and zoom in.','მხოლოდ ორიგინალი ეკრანები. აირჩიეთ და გაადიდეთ სურათი.','Yalnızca özgün ekranlar. Bir görsel seçin ve büyütün.'],
+    inspect: ['Выберите экран для просмотра или откройте демо.','Select a screen or launch the demo.','აირჩიეთ ეკრანი ან გახსენით დემო.','Bir ekran seçin veya demoyu açın.'],
+    fit: ['Вписать в экран','Fit to screen','ეკრანზე მორგება','Ekrana sığdır'],
+    expand: ['На весь экран','Full screen','სრული ეკრანი','Tam ekran'],
+    shrink: ['Выйти из полноэкранного режима','Exit full screen','სრული ეკრანიდან გამოსვლა','Tam ekrandan çık'],
+  }
+  const benefit = {
+    autoservice: ['Мастер видит историю машины, когда клиент возвращается.', 'The mechanic can look up the car’s history when the customer returns.', 'მექანიკოსი კლიენტის დაბრუნებისას მანქანის ისტორიას ხედავს.', 'Müşteri döndüğünde usta aracın servis geçmişini görebilir.'],
+    travion: ['Отправитель сравнивает машины без повторного ввода маршрута.', 'Shippers can compare trucks without entering the route again.', 'გამგზავნი მანქანებს მარშრუტის ხელახლა შეყვანის გარეშე ადარებს.', 'Gönderici rotayı yeniden girmeden araçları karşılaştırabilir.'],
+    salamuri: ['Гость узнаёт цену и состав блюда до подхода к кассе.', 'Guests can check ingredients and prices before reaching the counter.', 'სტუმარი კერძის ფასსა და შემადგენლობას სალაროსთან მისვლამდე იგებს.', 'Misafirler kasaya gelmeden içeriği ve fiyatı görebilir.'],
+    gratuito: ['Менеджер видит остаток после оплаты и отмены заказа.', 'Staff can check stock after a payment or cancellation.', 'მენეჯერი გადახდის ან გაუქმების შემდეგ მარაგის ნაშთს ხედავს.', 'Yönetici ödeme veya iptal sonrası kalan stoğu görebilir.'],
+    myata: ['Администратор видит свободные окна у каждого мастера.', 'Reception can find open slots for each specialist.', 'ადმინისტრატორი თითოეული სპეციალისტის თავისუფალ დროს ხედავს.', 'Yönetici her uzmanın boş saatlerini görebilir.'],
+    chuburu: ['Владелец сверяет наличные и поступления по карте по отдельности.', 'The owner can reconcile cash and card payments separately.', 'მფლობელი ნაღდი ფულისა და ბარათით გადახდებს ცალ-ცალკე ამოწმებს.', 'İşletme sahibi nakit ve kart gelirlerini ayrı ayrı kontrol edebilir.'],
+    vardis: ['Владелец обновляет каталог на трёх языках из одной панели.', 'The owner updates all three languages from one dashboard.', 'მფლობელი კატალოგს სამ ენაზე ერთი პანელიდან აახლებს.', 'İşletme sahibi kataloğu tek panelden üç dilde güncelleyebilir.'],
+    ves: ['Покупатель выбирает размер, а продавец получает готовый список вещей.', 'Buyers select a size and the seller receives an itemized list.', 'მყიდველი ზომას ირჩევს, გამყიდველი კი ნივთების სიას იღებს.', 'Müşteri beden seçer, satıcı ürün listesini alır.']
+  }
+  const translated = strings => strings[['ru','en','ka','tr'].indexOf(window.QS_LANG)]
+  const words = key => labCopy[key] ? translated(labCopy[key]) : L(key)
+  const labAction = {autoservice:'first',travion:'second',salamuri:'third',gratuito:'stock',myata:'crm',chuburu:'cashflow',vardis:'languages',ves:'viewer'}
   const imageURL=f=>f[0]==='@'?'edition/'+f.slice(1)+'.webp':img(f)
-  const quick=['first','second','third']
   const small=matchMedia('(max-width:760px)')
-  let current=0,mode=Number(small.matches),forced=false,lab=0,city3d,loading=false,failed=false,paused=reduced.matches||!!navigator.connection?.saveData,progress=0,flightToken=0
+  let current=0,mode=Number(small.matches),forced=false,lab=0,city3d,loading=false,failed=false,paused=reduced.matches||!!navigator.connection?.saveData||navigator.deviceMemory<=2,progress=0,flightToken=0
   const car={car:0,slot:0,bay:0,step:0},cargo={to:0,weight:0,type:0,ready:false},basket=[0,0,0]
   let checkout=false
   const projectSettings={autoservice:[1,6],travion:[0,0],salamuri:[2,2],chuburu:[2,4],myata:[3,6],gratuito:[4,0],vardis:[4,0],ves:[4,7]}
@@ -274,33 +294,44 @@
     $('#ref').value=id||'';$('#builder').open=true;brender()
   }
   $('#task').oninput=$('#ref').onchange=bupd
-  function showcase(){
-    const c=project(),[desk,mobile]=screens[c.id],i=current,lead=i<3
-    const pic=(f,n)=>'<button data-shot="'+imageURL(f)+'" class="device '+(n?'phone':'browser')+'" aria-label="'+esc(t('Увеличить')+' · '+L(n?'mob':'desk'))+'"><img loading="lazy" src="'+imageURL(f)+'" alt="'+esc(c.n)+' · '+L(n?'mob':'desk')+'"></button>'
+  function demoLinks(c) {
     const demos={
       autoservice:[],travion:[[c.demo.src,L('live')]],salamuri:[['work/salamuri-menu/index.html?lang='+(QS_LANG==='ru'?'ru':'en'),L('guest')],['work/salamuri-admin/index.html',L('owner')]],
       gratuito:[['work/gratuito-site/index.html',L('store')],['work/gratuito-crm/index.html','CRM']],
       myata:[['work/myata/index.html',L('live')]],chuburu:[['work/chuburu/index.html',L('live')]],
       vardis:['ru','ka','en'].flatMap(lang=>['home','admin'].map(k=>['work/vardis/index.html#'+lang+'-'+k,lang.toUpperCase()+' · '+(k==='admin'?'CRM':L('store'))])),ves:[]
     }[c.id]
+    return demos.map(pair=>link(...pair)).join('')
+  }
+  function projectShots(c){
     const shotlist=[...c.gallery]
-    if(c.id==='myata')for(const [key,name,f] of c.demo.tabs)if(!shotlist.some(v=>v[0]===f))shotlist.push([f,name])
+    if(c.id==='myata')for(const [,name,f] of c.demo.tabs)if(!shotlist.some(v=>v[0]===f))shotlist.push([f,name])
+    return shotlist
+  }
+  function showcase(){
+    const c=project(),[desk,mobile]=screens[c.id],i=current
+    const pic=(f,n)=>`<button data-shot="${imageURL(f)}" class="device ${n?'phone':'browser'}" aria-label="${esc(t('Увеличить')+' · '+L(n?'mob':'desk'))}">
+      <img loading="lazy" src="${imageURL(f)}" alt="${esc(c.n)} · ${L(n?'mob':'desk')}"></button>`
+    // Secondary mobile screens provide a parallel view of another part of the same workflow.
+    const extra = c.gallery.find(([f,,kind])=>kind==='m'&&f!==mobile)
+    const companion = extra ? `<button class="companion" data-shot="${img(extra[0])}" aria-label="${esc(t('Увеличить')+' · '+extra[1])}"><img loading="lazy" src="${img(extra[0])}" alt="${esc(extra[1])}"></button>` : ''
+    const shotlist=projectShots(c)
     $('#showcase').innerHTML=`
     <div class="projectHead"><div class="turn">${button(icon('arrow'),'id="prev" aria-label="'+L('prev')+'"')}<span>0${i+1} / 08</span>${button(icon('arrow'),'id="next" aria-label="'+L('next')+'"')}</div>
     <h2 tabindex="-1">${esc(c.n)}</h2>
     <div class="modes" role="group" aria-label="${L('format')}">${['desk','mob'].map((k,n)=>button(L(k),'data-device="'+n+'" aria-pressed="'+(mode===n)+'"')).join('')}</div></div>
-    <div class="display" data-id="${c.id}" data-mode="${mode}">${pic(desk,0)+pic(mobile,1)}</div>
+    <div class="display" data-id="${c.id}" data-mode="${mode}">${pic(desk,0)+pic(mobile,1)+companion}</div>
     <div class="context"><div><small>${esc(c.status)}</small><h3>${esc(c.tag)}</h3><p>${esc(c.lead)}</p></div>
-    <div><div class="actions">${lead?'<a class="solid" href="#lab" data-lab="'+i+'">'+L(quick[i])+icon('arrow')+'</a>':''}
-    ${demos.map(pair=>link(...pair)).join('')}${c.id==='ves'?button(L('full'),'id="ves-gallery"'):''}</div><small>${L('shot')}</small>
+    <div><div class="actions"><a class="solid" href="#lab" data-lab="${i}">${words(labAction[c.id])} ${icon('arrow')}</a>
+    ${demoLinks(c)}</div><small>${L('shot')}</small>
     <a class="proposal" href="#builder" data-proposal="${c.id}">${L('again')} ${icon('arrow')}</a></div></div>
-    <details><summary>${L('story')}</summary><div class="story"><div><h3>${t('Задача')}</h3><p>${esc(c.problem)}</p><h3>${t('Роль')}</h3><p>${esc(c.role)}</p></div>
+    <details><summary>${L('story')}</summary><div class="story"><div><h3>${t('Задача')}</h3><p>${esc(c.problem)}</p><h3>${t('Роль')}</h3><p>${esc(c.role)}</p><h3>${translated(["Практическая польза","In use","პრაქტიკული სარგებელი","Pratik fayda"])}</h3><p>${translated(benefit[c.id])}</p></div>
     <div>${c.arch.map(([k,v])=>'<h3>'+esc(k)+'</h3><p>'+esc(v)+'</p>').join('')}</div>
     ${c.result?'<div><h3>'+t('Решения')+'</h3>'+c.decisions.map(s=>'<p>'+esc(s)+'</p>').join('')+'</div><div><h3>'+t('Результат')+'</h3><p>'+esc(c.result)+'</p>'+facts(c.facts)+'</div>':''}</div></details>
-    <details id="moreShots"><summary>${L('full')}</summary><div class="gallery">${gallery(shotlist)}</div></details>`
+    <details id="moreShots"><summary>${L('full')}</summary><div class="gallery">${gallery(shotlist)}</div></details>
+    <a class="caseNext" href="#case-${cases[(i+1)%cases.length].id}">${L('next')}<strong>${esc(cases[(i+1)%cases.length].n)}</strong>${icon('arrow')}</a>`
     $('#prev').onclick=()=>change(-1)
     $('#next').onclick=()=>change(1)
-    if($('#ves-gallery'))$('#ves-gallery').onclick=()=>{$('#moreShots').open=true;$('#moreShots').scrollIntoView()}
     $$('.modes button').forEach((el,n)=>el.onclick=()=>{
       forced=true;mode=n;$('.display').dataset.mode=n
       $$('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===n))
@@ -312,7 +343,7 @@
   function select(index,scroll=true){
     current=index
     if(!forced)mode=Number(small.matches)
-    if(current<3){lab=current;labUI()}
+    lab=current;labUI()
     showcase()
     if(scroll){$('#works').scrollIntoView({behavior:paused?'instant':'smooth'});$('#showcase h2').focus({preventScroll:true})}
   }
@@ -321,53 +352,74 @@
     history.replaceState(null,'','#case-'+cases[next].id)
     select(next,false);$(step<0?'#prev':'#next').focus({preventScroll:true})
   }
-  small.addEventListener('change',()=>{forced=false;select(current,false)})
+  small.addEventListener('change',()=>{forced=false;mode=Number(small.matches);showcase()})
   function indexUI(){
     $('#catalog').innerHTML=cases.map((c,i)=>`<a href="#case-${c.id}" id="row-${c.id}"><span>0${i+1}</span><strong>${esc(c.n)}</strong><span>${esc(c.tag)}</span>${icon('outward')}</a>`).join('')
-    const first=cases.slice(0,3)
-    $('.entries').innerHTML=first.map((c,i)=>`<a id="door-${c.id}" href="#case-${c.id}"><span>0${i+1}</span><div>${esc(c.n)}<small>${L(quick[i])}</small></div>${icon('outward')}</a>`).join('')
-    first.forEach((c,i)=>{
+    cases.forEach((c,i)=>{
       let el=$$('#pins a')[i]
       if(!el){el=document.createElement('a');el.href='#case-'+c.id;el.textContent='0'+(i+1);$('#pins').append(el)}
-      el.ariaLabel=c.n+' · '+L(quick[i])
+      el.title=el.ariaLabel=c.n
     })
     $('#services').innerHTML=['build','crm','Telegram Mini Apps','auto','integ','support'].map((k,i)=>{
       const name=i===2?k:L(k),key=[0,6,1,9,10,11][i]
       return '<div><a href="'+(i<3?['web','crm','telegram'][i]+'-'+QS_LANG+'.html':'#builder')+'" '+(i>=3?'data-service="'+key+'"':'')+'>'+name+'</a><a href="#builder" data-service="'+key+'" aria-label="'+L('discuss')+' · '+name+'">'+icon('arrow')+'</a></div>'
     }).join('')
   }
-  // Three reversible local exercises. No personal details or orders are sent.
+  // Lab exercises keep state in memory only. Archived interfaces retain their original language.
+  const inspected = new Map()
+  let orderState = 0
+  function screenTour(c){
+    const shots=projectShots(c), index=inspected.get(c.id) ?? 0
+    const [file,label]=shots[index]
+    $('#bench').innerHTML=`<div><h3>${words(labAction[c.id])}</h3>
+      <p>${words(c.demo.type==='shots'?'stills':'inspect')}</p>
+      <div class="screenChoices">${shots.map(([,name],n)=>button(esc(name),'data-screen="'+n+'" aria-pressed="'+(index===n)+'"')).join('')}</div>
+      <div class="actions">${demoLinks(c)}<a class="proposal" href="#builder" data-proposal="${c.id}">${L('discuss')}${icon('arrow')}</a></div>
+      <small>${L('shot')}</small></div>
+      <button class="labPreview" data-shot="${img(file)}" aria-label="${esc(t('Увеличить')+' · '+label)}">
+        <img loading="lazy" src="${img(file)}" alt="${esc(label)}"></button>`
+    $$('[data-screen]').forEach((el,n)=>el.onclick=()=>{
+      inspected.set(c.id,n);screenTour(c)
+      $('[data-screen][aria-pressed=true]').focus({preventScroll:true})
+    })
+  }
   function labUI(){
-    const c=cases[lab],actions=['first','second','third']
-    $('#labnav').innerHTML=cases.slice(0,3).map((v,n)=>button(esc(v.n),'aria-pressed="'+(lab===n)+'" data-lab="'+n+'"')).join('')
+    const c=cases[lab]
+    $('#labnav').innerHTML=cases.map((v,n)=>button(esc(v.n),'aria-pressed="'+(lab===n)+'" data-lab="'+n+'"')).join('')
+    if(['myata','chuburu','vardis','ves'].includes(c.id))return screenTour(c)
     const selectBox=(id,label,arr,index,off=false)=>'<label>'+label+'<select id="'+id+'" '+(off?'disabled':'')+'>'+arr.map((v,i)=>'<option '+(i===index?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
     const cars=['Škoda Octavia','Kia Rio','Renault Duster'],times=['09:00','11:00','14:30'],bays=['01','03']
     const dest=['Санкт-Петербург','Казань','Краснодар','Екатеринбург','Новосибирск','Ростов-на-Дону'],weights=[1.5,3,5,10,20]
     const go=key=>button(L(key),'id="do" class="solid"')
     let controls='',result=''
-    if(lab===0){
+    if(c.id==='autoservice'){
       controls=selectBox('car',L('vehicle'),cars,car.car,car.step)+selectBox('slot',L('time'),times,car.slot,car.step)+selectBox('bay',L('bay'),bays,car.bay,car.step)
       if(car.step<3)controls+=go(['save','start','done'][car.step])
       result='<strong>'+L(['pending','planned','busy','finished'][car.step])+'</strong><p>'+cars[car.car]+' · '+times[car.slot]+'</p>'+L('bay')+' '+bays[car.bay]
-    }else if(lab===1){
+    }else if(c.id==='travion'){
       controls=selectBox('city',t('Куда'),dest.map(t),cargo.to)+selectBox('tons',L('tons'),weights,cargo.weight)+selectBox('bodyType',L('body'),[L('tent'),L('cold')],cargo.type)+go('prepare')
       const url=new URL(c.demo.src)
       url.search=new URLSearchParams({from:'Москва',to:dest[cargo.to],tons:weights[cargo.weight],body:['Тентованный','Рефрижератор'][cargo.type]})
       result='<strong>'+t('Москва')+' → '+t(dest[cargo.to])+'</strong><p>'+L('tons')+' · '+weights[cargo.weight]+' / '+L(cargo.type?'cold':'tent')+'</p>'+(cargo.ready?'<p>'+L('prepared')+'</p>'+link(url.href,L('calc')):'')
+    }else if(c.id==='gratuito'){
+      const states=['newOrder','paid','cancelled'].map(words)
+      controls=selectBox('orderState',words('orderState'),states,orderState)
+      result=`<strong>${states[orderState]}</strong><p>${words('jacket')} × 1</p>${words('available')} · ${orderState===1?0:1}`
     }else{
       const names=['dish1','dish2','dish3'].map(L)
       controls=names.map((name,i)=>`<div class="dish">${name}${[-1,1].map(n=>button(n<0?'−':'+','data-dish="'+i+'" data-step="'+n+'" aria-label="'+(n<0?'−':'+')+' '+name+'" '+(checkout||(!basket[i]&&n<0)||basket[i]+n>99?'disabled':''))).join('')}</div>`).join('')
       controls+=basket.some(Boolean)?go(checkout?'edit':'cash'):''
       result='<strong>'+L(checkout?'check':'order')+'</strong>'+names.map((v,n)=>basket[n]?'<p>'+v+' × '+basket[n]+'</p>':'').join('')
     }
-    $('#bench').innerHTML=`<div><h3>${L(actions[lab])}</h3><small>${L('demo')}</small><div class="controls">${controls}</div></div><div class="receipt"><div role="status">${result}</div><div class="actions">${button(L('reset'),'id="reset"')}<a href="#builder" data-proposal="${c.id}">${L('discuss')}${icon('arrow')}</a></div></div>`
+    $('#bench').innerHTML=`<div><h3>${words(labAction[c.id])}</h3><small>${L('demo')}</small><div class="controls">${controls}</div><div class="actions">${demoLinks(c)}</div><small>${L("shot")}</small></div><div class="receipt"><div role="status">${result}</div><div class="actions">${button(L('reset'),'id="reset"')}<a href="#builder" data-proposal="${c.id}">${L('discuss')}${icon('arrow')}</a></div></div>`
     const redo=sel=>{labUI();const el=$(sel);(el&&!el.disabled?el:$('#reset')).focus({preventScroll:true})}
     for(const [id,obj,key] of [['car',car,'car'],['slot',car,'slot'],['bay',car,'bay'],['city',cargo,'to'],['tons',cargo,'weight'],['bodyType',cargo,'type']]){
       const el=$('#'+id);if(el)el.onchange=()=>{obj[key]=el.selectedIndex;if(obj===cargo)cargo.ready=false;redo('#'+id)}
     }
-    if($('#do'))$('#do').onclick=()=>{if(!lab)car.step++;else if(lab===1)cargo.ready=true;else checkout=!checkout;redo('#do')}
+    if($('#orderState'))$('#orderState').onchange=e=>{orderState=e.target.selectedIndex;redo('#orderState')}
+    if($('#do'))$('#do').onclick=()=>{if(c.id==='autoservice')car.step++;else if(c.id==='travion')cargo.ready=true;else checkout=!checkout;redo('#do')}
     $$('[data-dish]').forEach(el=>el.onclick=()=>{basket[el.dataset.dish]+=Number(el.dataset.step);redo('[data-dish="'+el.dataset.dish+'"][data-step="'+el.dataset.step+'"]')})
-    $('#reset').onclick=()=>{if(!lab)Object.assign(car,{car:0,slot:0,bay:0,step:0});else if(lab===1)Object.assign(cargo,{type:0,weight:0,to:0,ready:false});else{basket.fill(0);checkout=false}redo('#reset')}
+    $('#reset').onclick=()=>{if(c.id==="autoservice")Object.assign(car,{car:0,slot:0,bay:0,step:0});else if(c.id==="gratuito")orderState=0;else if(c.id==="travion")Object.assign(cargo,{type:0,weight:0,to:0,ready:false});else{basket.fill(0);checkout=false}redo('#reset')}
     city3d?.state(car.step?Number(bays[car.bay]):0,cargo.ready)
   }
   // Scrolling only reads the native position. No scroll locking or wheel listeners.
@@ -393,19 +445,24 @@
   function sync(){
     const pos=journey.getBoundingClientRect()
     progress=Math.max(0,Math.min(1,scrollY/Math.max(1,journey.offsetHeight-plate.offsetHeight)))
-    const night=progress>.51
+    const blend=paused ? Number(progress>.12) : Math.min(1,progress/.22)
+    const night=blend>=.5
+    plate.style.setProperty('--mix',blend)
+    $('.spread').inert=night
+    $('.drawing').inert=!night
     plate.classList.toggle('evening',night)
     const staticMode=paused||failed||!city3d
     plate.classList.toggle('still',staticMode)
     const key=[night,failed,paused,window.QS_LANG].join()
     if(key!==syncKey){
     syncKey=key
-    $('#chapter').textContent=night?'/ District':'/ Blueprint'
+    $('#chapter').textContent=night?L('district'):'City in Motion'
     $('#motion').hidden=failed
+    $('#motion').setAttribute('aria-pressed',String(paused))
     $('#motion').textContent=L(paused?'resume':'pause')
-    $('#explore span').textContent=night?'Blueprint':L('explore')
+    $('#explore span').textContent=night?L('backHome'):L('explore')
     }
-    if(progress>0&&pos.bottom>0&&!staticMode)city3d.update(progress,true)
+    if(progress>0&&pos.bottom>0&&!staticMode)city3d.update(Math.max(0,(progress-.22)/.78),true)
     else city3d?.update(0,false)
     if(progress>0&&pos.bottom>0&&!failed&&!paused)loadCity()
   }
@@ -416,10 +473,10 @@
   $('#motion').onclick=()=>{paused=!paused;sync();if(!paused)loadCity()}
   reduced.onchange=()=>{paused=reduced.matches;sync()}
   function endOfScene(){return journey.offsetHeight-plate.offsetHeight}
-  $('#district').onclick=()=>scrollTo({top:endOfScene(),behavior:paused?'instant':'smooth'})
+
   $('#explore').onclick=()=>{
     if(!paused)loadCity()
-    scrollTo({top:progress>.5?0:endOfScene(),behavior:paused?'instant':'smooth'})
+    scrollTo({top:plate.classList.contains('evening')?0:endOfScene(),behavior:paused?'instant':'smooth'})
   }
   function fly(i){
     const token=++flightToken
@@ -440,10 +497,39 @@
     }
     requestAnimationFrame(frame)
   }
+  const viewerFrame=document.createElement('div')
+  viewerFrame.className='viewerFrame'
+  viewerFrame.append(...dialog.children)
+  dialog.append(viewerFrame)
+  dialog.onclose=()=>{if(document.fullscreenElement===viewerFrame)document.exitFullscreen()}
   function zoom(src,alt){
-    const im=new Image();im.src=src;im.alt=alt||t('Увеличить')
-    const b=document.createElement('button');b.append(im);b.onclick=()=>b.classList.toggle('actual')
-    $('#content').replaceChildren(b);dialog.showModal()
+    const im=new Image(), content=$('#content')
+    im.src=src;im.alt=alt||t('Увеличить')
+    const b=document.createElement('button')
+    b.append(im)
+    b.setAttribute('aria-label',t('Увеличить')+' · '+im.alt)
+    b.onclick=e=>{
+      const rect=im.getBoundingClientRect()
+      const x=e.detail?(e.clientX-rect.x)/rect.width:.5
+      const y=e.detail?(e.clientY-rect.y)/rect.height:.5
+      const actual=b.classList.toggle('actual')
+      b.setAttribute('aria-label',actual?words('fit'):t('Увеличить')+' · '+im.alt)
+      content.scrollTo(actual?im.width*x-content.clientWidth/2:0,actual?im.height*y-content.clientHeight/2:0)
+    }
+    const form=$('form',dialog)
+    if($('#fullscreen'))$('#fullscreen').textContent=words('expand')
+    if(document.fullscreenEnabled&&!$('#fullscreen')){
+      const full=document.createElement('button')
+      full.id='fullscreen';full.type='button';full.textContent=words('expand')
+      full.onclick=async()=>{
+        try{if(document.fullscreenElement===viewerFrame)await document.exitFullscreen();else await content.parentElement.requestFullscreen()}
+        catch{full.hidden=true}
+      }
+      document.addEventListener('fullscreenchange',()=>full.textContent=words(document.fullscreenElement===viewerFrame?'shrink':'expand'))
+      form.prepend(full)
+    }
+    dialog.setAttribute('aria-label',im.alt)
+    content.replaceChildren(b);dialog.showModal()
   }
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
   function route(){
@@ -459,7 +545,7 @@
     const a=e.target.closest('a,button')
     if(!menu.contains(e.target)&&!e.target.closest('.language'))toggleMenu(false)
     if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-    if(!a.closest('#pins,.entries'))flightToken++
+    if(!a.closest('#pins'))flightToken++
     if(a.dataset.shot)zoom(a.dataset.shot,a.querySelector('img')?.alt)
     if(a.dataset.proposal)refer(a.dataset.proposal)
     if(a.dataset.service)refer('',Number(a.dataset.service))
@@ -481,7 +567,7 @@
     $$('[data-at]').forEach(el=>el.textContent=L(el.dataset.at))
     $('#ref').innerHTML='<option value="">'+L('none')+'</option>'+cases.map(c=>'<option value="'+c.id+'">'+esc(c.n)+'</option>').join('')
     $('#ref').value=id
-    team();selectCity(selectedCity);brender();indexUI();showcase();labUI();sync();toggleMenu(false)
+    selectCity(selectedCity);brender();indexUI();showcase();labUI();sync();toggleMenu(false)
   }
   window.addEventListener('qs-language',localize)
   localize()

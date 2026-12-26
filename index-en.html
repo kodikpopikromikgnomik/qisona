@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>QISONA — Websites and CRM for business</title>
     <meta name="description" content="We build websites, CRM systems and Telegram apps. Explore them on our interactive street." />
-    <meta name="theme-color" content="#101215" />
+    <meta name="theme-color" content="#101A2D" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://kodikpopikromikgnomik.github.io/qisona/assets/img/og.jpg" />
     <meta property="og:title" content="QISONA — Websites and CRM for business" />
@@ -19,10 +19,14 @@
     <link rel="alternate" hreflang="tr" href="https://kodikpopikromikgnomik.github.io/qisona/index-tr.html" />
     <link rel="alternate" hreflang="x-default" href="https://kodikpopikromikgnomik.github.io/qisona/index.html" />
     <link rel="icon" href="favicon.svg" />
-    <link rel="preload" as="font" type="font/ttf" href="edition/unbounded.ttf" crossorigin>
-    <link rel="preload" as="font" type="font/ttf" href="edition/golostext.ttf" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/onest-latin.woff2" crossorigin>
     <link rel="stylesheet" href="edition/studio.css">
-    <link rel="preload" as="image" href="atlas/paper.webp">
+    <link rel="stylesheet" href="edition/motion.css">
+    <link rel="stylesheet" href="edition/world.css">
+    <link rel="stylesheet" href="edition/cases.css">
+    <link rel="stylesheet" href="edition/district.css">
+    <script defer src="edition/gsap.min.js"></script>
+    <script defer src="edition/intro.js"></script>
   </head>
   <body data-page="index" data-edition="en" id="top">
     <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -44,27 +48,35 @@
 <header><div class="wrap bar">
  <a class="brand" href="#top"><img src="favicon.svg" alt="">QISONA</a>
  <nav id="nav" data-nav>
- <a href="#works" data-msg="work"></a><a href="#lab">Lab</a><a href="#business" data-msg="services"></a><a href="#meet">World</a><a href="#team" data-msg="team"></a>
- </nav><div class="language"></div><a class="reach" href="#contact" data-at="discuss"></a>
+ <a href="#works" data-msg="work">Work</a><a href="#lab">Lab</a><a href="#business" data-msg="services">Services</a><a href="#meet">World</a><a href="#team" data-msg="team">Team</a>
+ </nav><div class="language"></div><a class="reach" href="#contact"><span data-at="discuss"></span><svg><use href="#outward"/></svg></a>
  <button id="hamb" aria-controls="nav"><svg><use href="#menu"/></svg></button>
  </div></header>
  <main id="index">
  <div id="journey"><div class="plate">
  <div class="spread wrap">
  <div class="copy">
- <div class="label"><i></i>QISONA ATLAS <span id="chapter">/ Blueprint</span></div>
+ <div class="label"><i></i>QISONA ATLAS <span>/</span> CITY IN MOTION</div>
  <h1><span data-at="title">Сайты и CRM</span> <span data-at="title2">для бизнеса</span></h1>
- <p data-at="intro">Делаем сайты, собираем заявки в Telegram и автоматизируем работу команды. Работаем по всему миру.</p>
+ <p data-at="intro"></p>
  <div class="actions"><a class="solid" href="#works"><span data-at="view">Смотреть проекты</span><svg><use href="#arrow"/></svg></a>
- <a class="mobileBrief" href="#contact" data-at="discuss"></a><button id="explore"><svg><use href="#cube"/></svg><span data-at="explore">Исследовать</span></button></div>
+ <a class="mobileBrief" href="#contact"><span data-at="discuss"></span><svg><use href="#outward"/></svg></a></div>
  </div>
- <div class="drawing"><div class="stage"><div id="render"></div><div id="pins"></div></div></div>
- </div>
- <div class="wrap legend"><div class="switch"><button id="district" data-at="district"></button><a href="#catalog"><svg><use href="#grid"/></svg><span data-at="catalog"></span> / 08</a>
- <button id="motion"></button></div><div class="entries"></div></div>
+ <div class="portal" aria-hidden="true">
+ <div class="scale"></div><div class="axis"></div>
+ <img src="edition/q.webp" srcset="edition/q-sm.webp 960w, edition/q.webp 1920w" sizes="(max-width:760px) 100vw, 58vw" width="1920" height="1920" fetchpriority="high" alt="">
+ <div id="collage"></div><div class="fig">Q / 01</div>
+ </div></div>
+ <button id="skip" hidden data-at="skip"></button>
+ <div class="drawing" inert><div class="stage"><div id="render"></div><div id="pins"></div></div></div>
+ <div class="wrap legend"><div class="switch">
+ <button id="explore"><svg><use href="#arrow"/></svg><span data-at="explore"></span></button>
+ <span id="chapter" aria-hidden="true"></span>
+ <button id="motion"></button><a href="#catalog"><svg><use href="#grid"/></svg><span data-at="catalog"></span> / 08</a>
+ </div></div>
  </div></div>
  <section id="works" class="wrap block">
- <div class="cap"><span>01 / <span data-msg="work"></span></span><a href="#catalog" data-at="all"></a></div>
+ <div class="cap"><span>01 / <span data-msg="work">Work</span></span><a href="#catalog" data-at="all"></a></div>
  <div id="showcase"></div><div id="catalog"></div>
  </section>
  <section id="lab" class="block"><div class="wrap">
@@ -80,47 +92,96 @@
           <div class="gallery" id="rail"></div>
         </details>
       </div></section>
- <section id="business" class="wrap block"><div class="cap">03 / QISONA</div><h2 data-msg="services"></h2><div id="services"></div></section>
- <section id="meet" class="block"><div class="wrap"><div class="cap">04 / QISONA WORLD</div>
- <div class="world"><div><h2 data-msg="meetings"></h2><p data-msg="international"></p>
- <div class="atlas" role="group"><button type="button" data-place="msk" data-msg="moscow">Moscow</button>
-            <button type="button" data-place="kut" data-msg="kutaisi">Kutaisi</button>
-            <button type="button" data-place="tbs" data-msg="tbilisi">Tbilisi</button>
-            </div>
- <div class="visit"><div aria-live="polite"><small></small><h3></h3><time></time><p></p></div>
- <a class="solid" href="#builder" data-msg="schedule"></a></div></div>
- <div class="map"><svg viewBox="0 0 360 180" aria-hidden="true"><g id="earth"><image href="edition/earth.svg" width="360" height="180"/>
- <path d="M217.62 34.25Q225 41 222.70 47.73Q224 48.8 224.8 48.28Q228 39 217.62 34.25"/>
- <circle cx="217.62" cy="34.25" r=".65"/><circle cx="222.7" cy="47.73" r=".65"/><circle cx="224.8" cy="48.28" r=".65"/></g></svg>
- <button id="overview" data-at="overview"></button><div>RU / EN / KA / TR</div></div></div></div></section>
- <section id="team" class="wrap block"><div class="cap">05 / QISONA</div>
-        <h2 data-msg="team">Team</h2>
-        <div class="people">
-          <article>
-            <div class="portrait" aria-hidden="true"></div>
-            <h3 data-msg="roman">Roman Letodiani</h3>
-            <strong data-msg="romanRole">Developer</strong>
-            <p data-msg="romanBio">Designs interfaces and system architecture, develops, tests and launches each project.</p>
-          </article>
-          <article>
-            <div class="portrait" aria-hidden="true"></div>
-            <h3 data-msg="said">Said Izmailov</h3>
-            <strong data-msg="saidRole">Visual Stylist</strong>
-            <p data-msg="saidBio">Shapes the visual concept, chooses the colour palette and keeps every screen consistent.</p>
-          </article>
-          <article>
-            <div class="portrait" aria-hidden="true"></div>
-            <h3 data-msg="petre">Petre (Pyotr) Bendeliani</h3>
-            <strong data-msg="petreRole">Business Development Manager</strong>
-            <p data-msg="petreBio">Finds new clients, leads initial discussions, handles business correspondence and develops partnerships.</p>
-          </article>
-        </div>
+ <section id="business" class="wrap block"><div class="cap">03 / QISONA</div><h2 data-msg="services">Services</h2><div id="services"></div></section>
+ <section id="meet" class="block">
+   <div class="wrap">
+     <div class="cap">04 / QISONA WORLD</div>
+     <div class="world">
+       <div class="availability">
+         <h2 data-msg="meetings">Meetings</h2>
+         <p data-msg="international">We work remotely worldwide. In-person meetings are available by appointment.</p>
+         <div class="atlas" role="group">
+           <button type="button" data-place="msk" data-msg="moscow">Moscow</button>
+           <button type="button" data-place="tbs" data-msg="tbilisi">Tbilisi</button>
+           <button type="button" data-place="kut" data-msg="kutaisi">Kutaisi</button>
+         </div>
+       </div>
+       <div class="map">
+         <div class="planet">
+           <svg viewBox="0 0 360 180" aria-hidden="true">
+             <g id="earth">
+               <image href="edition/earth.svg" width="360" height="180"/>
+               <circle cx="217.62" cy="34.25" r="1.5"/>
+               <circle cx="224.8" cy="48.28" r="1.5"/>
+               <circle cx="222.7" cy="47.73" r="1.5"/>
+             </g>
+           </svg>
+           <canvas id="globe" hidden aria-hidden="true"></canvas>
+           <span class="coordinates"></span>
+           <div class="orbit" hidden>
+             <button id="west" data-title="west"><svg><use href="#arrow"/></svg></button>
+             <button id="east" data-title="east"><svg><use href="#arrow"/></svg></button>
+           </div>
+           <button id="overview" hidden data-msg="flat">undefined</button>
+         </div>
+       </div>
+       <div class="visit">
+         <div aria-live="polite">
+           <small></small><time></time>
+           <h3></h3><p></p>
+         </div>
+         <a class="solid" href="#builder"><span data-msg="schedule">Schedule a meeting</span><svg><use href="#arrow"/></svg></a>
+       </div>
+     </div>
+   </div>
+ </section>
+ <section id="team" class="wrap block">
+   <div class="cap">05 / QISONA</div>
+   <h2 data-msg="team">Team</h2>
+   <div class="people">
+     <article>
+       <svg viewBox="0 0 120 90" aria-hidden="true">
+         <g id="frame"><path d="M7 25 43 7 79 25 43 43ZM7 25v32l36 18 36-18V25M43 43v32"/></g>
+         <use href="#frame" x="15"/><use href="#frame" x="30"/>
+       </svg>
+       <div><h3 data-msg="roman">Roman Letodiani</h3><strong data-msg="romanRole">Developer</strong></div>
+       <p data-msg="romanBio">Designs interfaces and system architecture, develops, tests and launches each project.</p>
+     </article>
+     <article>
+       <svg viewBox="0 0 120 90" aria-hidden="true">
+         <g transform="rotate(-30 60 45)">
+           <ellipse id="lens" cx="38" cy="45" rx="23" ry="33"/>
+           <use href="#lens" x="11"/><use href="#lens" x="22"/><use href="#lens" x="33"/><use href="#lens" x="44"/>
+         </g>
+       </svg>
+       <div><h3 data-msg="said">Said Izmailov</h3><strong data-msg="saidRole">Visual Stylist</strong></div>
+       <p data-msg="saidBio">Shapes the visual concept, chooses the colour palette and keeps every screen consistent.</p>
+     </article>
+     <article>
+       <svg viewBox="0 0 120 90" aria-hidden="true">
+         <path id="span" d="M6 48 59 19 112 48 59 77Z"/>
+         <use href="#span" y="-10"/><use href="#span" y="-5"/><use href="#span" y="5"/>
+       </svg>
+       <div><h3 data-msg="petre">Petre (Pyotr) Bendeliani</h3><strong data-msg="petreRole">Business Development Manager</strong></div>
+       <p data-msg="petreBio">Finds new clients, leads initial discussions, handles business correspondence and develops partnerships.</p>
+     </article>
+   </div>
         <details><summary data-msg="process">How we work</summary>
           <p data-msg="workflow">We follow a real enquiry and agree on scope, timing and acceptance criteria. You test the demo as a customer and as a staff member. After revisions, we connect services and train your team.</p>
           <p data-msg="contract">Roman works under contract as a self-employed developer and issues receipts. He uses AI coding tools and takes responsibility for architecture, testing and launch.</p>
         </details>
       </section>
-      <section id="contact" class="block"><div class="wrap contact">
+      <section id="showreel" class="wrap">
+        <div class="cap">06 / QISONA SHOWREEL</div>
+        <figure>
+          <img width="1600" height="640" loading="lazy" src="edition/reel.svg" alt="">
+          <figcaption><span>QISONA<br>CITY IN MOTION</span><small data-msg="cover">undefined</small></figcaption>
+        </figure>
+        <video muted controls playsinline hidden preload="none" poster="edition/reel.svg" aria-label="QISONA Showreel"></video>
+      </section>
+      <section id="contact" class="block">
+        <div class="wrap cap">07 / QISONA</div>
+        <div class="wrap contact">
         <div>
           <h2 data-msg="discuss">Let’s talk</h2>
           <a class="telegram more" href="https://t.me/QisonaRRL" target="_blank" rel="noopener"
@@ -132,7 +193,7 @@
           ></a>
         </div>
         <div>
-          <button id="sky" class="more" data-msg="above">View from above</button>
+          
           <details open id="builder">
             <summary data-msg="brief">Build a project brief</summary>
             <form class="form" id="brief">
@@ -148,7 +209,7 @@
                 <label for="nm" data-msg="company">Name and city</label
                 ><input
                   type="text"
-                  id="nm"
+                  id="nm" maxlength="120"
                   placeholder="For example, Zerno Café, Moscow"
                   autocomplete="organization"
                 />
@@ -162,7 +223,7 @@
                 <a class="btn primary" id="tgl" hidden target="_blank" rel="noopener"
                   ><svg><use href="#send" /></svg
                   ><span data-msg="openTelegram">Open in Telegram</span></a
-                ><button type="button" class="btn" id="cp"><span data-msg="copy">Copy request</span></button
+                ><a class="btn" id="emailDraft" data-msg="emailDraft">undefined</a><button type="button" class="btn" id="cp"><span data-msg="copy">Copy request</span></button
                 ><span id="st" role="status"></span>
               </div>
             </form>
@@ -170,10 +231,10 @@
         </div>
       </div></section>
     </main>
-    <footer class="wrap"><a class="brand" href="#top"><img src="favicon.svg" alt="">QISONA</a><a href="#top" data-msg="top"></a></footer>
- <dialog id="viewer"><form method="dialog"><button class="solid" data-msg="close"></button></form><div id="content"></div></dialog>
+    <footer class="wrap"><a class="brand" href="#top"><img src="favicon.svg" alt="">QISONA</a><a href="#top" data-msg="top">Back to top</a></footer>
+ <dialog id="viewer"><form method="dialog"><button class="solid" data-msg="close">Close</button></form><div id="content"></div></dialog>
  <script src="assets/js/messages.js"></script>
-    <script src="edition/lang.js"></script><script src="assets/js/i18n.js"></script>
+    <script src="edition/lang.js"></script><script src="edition/world.js"></script><script src="assets/js/i18n.js"></script>
     <script src="assets/js/data.js"></script>
     <script src="assets/js/data.en.js"></script>
     <script src="assets/js/data.ka.js"></script>
