@@ -2,11 +2,9 @@
   'use strict';
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const D = window.QS_DATA,
-    LANG = window.QS_LANG,
-    t = window.t;
-  const en = LANG === 'en',
-    tr = (ru, eng) => (en ? eng : ru);
+  const t = window.t;
+  let auto, byId, cases, title;
+  const featured = ['autoservice', 'travion', 'salamuri'];
   const esc = (v) =>
     String(v).replace(
       /[&<>"']/g,
@@ -21,26 +19,11 @@
     view = $('#case'),
     dialog = $('#viewer');
   const TG = 'QisonaRRL';
-  const title = tr('QISONA — сайты и CRM для бизнеса', 'QISONA — Websites and CRM for business');
-  window.QS_I18N.translateStatic();
-  if (en) {
-    const copy = window.QS_DATA_EN;
-    D.cases.forEach((c) => Object.assign(c, copy.cases[c.id] || {}));
-    Object.assign(D.arena, copy.arena);
-    D.lab = copy.lab;
-    D.more = copy.more;
-    $$('[data-en]').forEach((el) => (el.textContent = el.dataset.en));
-    $('meta[name=description]').content =
-      'Websites, CRM and Telegram Mini Apps by Roman Letodiani. Explore live projects and interface examples.';
-    $('#lang').innerHTML = 'RU / <strong>EN</strong>';
-    $('#lang').setAttribute('aria-label', 'Русский');
-  }
-  $('#lang').onclick = () => window.QS_I18N.setLang(en ? 'ru' : 'en');
   const menu = $('#hamb');
   function toggleMenu(show) {
     $('#nav').classList.toggle('expanded', show);
     menu.setAttribute('aria-expanded', show);
-    menu.setAttribute('aria-label', show ? tr('Закрыть меню', 'Close menu') : tr('Меню', 'Menu'));
+    menu.setAttribute('aria-label', show ? t('Закрыть меню') : t('Меню'));
     $('use', menu).setAttribute('href', show ? '#close' : '#menu');
   }
   menu.onclick = () => {
@@ -59,65 +42,11 @@
   });
   toggleMenu(false);
 
-  const auto = {
-    id: 'autoservice',
-    n: 'AutoService OS',
-    tag: tr('Запись и CRM для автосервиса', 'Bookings and CRM for car workshops'),
-    status: tr(
-      'Собственный продукт · Локальная версия с демоданными',
-      'Own product · Local version with sample data',
-    ),
-    lead: tr(
-      'Клиент выбирает время в Telegram. Администратор видит запись в CRM и распределяет машины по боксам. Мастер находит историю визитов в карточке автомобиля.',
-      'Customers book via Telegram. The administrator assigns a service bay in the CRM and technicians see the vehicle’s visit history.',
-    ),
-    problem: tr(
-      'Проследить путь одной машины от записи до завершения работ и сохранить историю обслуживания для следующего визита.',
-      'Track a car from booking to completion and retain its service history for the next visit.',
-    ),
-    role: tr('Разработка продукта и интерфейса CRM', 'Product and CRM interface development'),
-    arch: [
-      [
-        tr('Заказ-наряды', 'Work orders'),
-        tr(
-          'На одном экране видны статус заказа, мастер и сумма.',
-          'See status, technician and total together.',
-        ),
-      ],
-      [
-        tr('Аналитика', 'Analytics'),
-        tr(
-          'Заказы, выручку и средний чек можно сравнить по мастерам.',
-          'Compare order counts, revenue and average tickets by technician.',
-        ),
-      ],
-      [
-        tr('Финансы', 'Finances'),
-        tr(
-          'В отчёте собраны поступления, задолженность и выручка по дням.',
-          'Review payments, outstanding balances and daily revenue.',
-        ),
-      ],
-    ],
-    demo: { type: 'local' },
-    gallery: [
-      ['os/orders', tr('Заказ-наряды', 'Work orders')],
-      ['os/analytics', tr('Аналитика', 'Analytics')],
-      ['os/mobile', tr('Аналитика на телефоне', 'Mobile analytics'), 'm'],
-      ['os/finance', tr('Финансы', 'Finances')],
-    ],
-  };
-  const featured = ['autoservice', 'travion', 'salamuri'];
-  const byId = new Map([...D.cases, auto].map((c) => [c.id, c]));
-  const cases = [...new Set([...featured, ...byId.keys()])].map((id) => byId.get(id));
-  auto.status = tr('Собственный продукт · локальное демо', 'Own product · local demo');
-  byId.get('travion').status = tr('Демонстрационный проект', 'Demo project');
-  byId.get('salamuri').status = tr('Клиентская работа', 'Client work');
   function gallery(items) {
     return items
       .map(
         ([file, label, mode]) => `<figure>
-    <button class="zoom" data-shot="${img(file)}" aria-label="${tr('Увеличить', 'Enlarge')} · ${esc(label)}"><img loading="lazy" src="${img(file)}" alt="${esc(label)}"></button>
+    <button class="zoom" data-shot="${img(file)}" aria-label="${t('Увеличить')} · ${esc(label)}"><img loading="lazy" src="${img(file)}" alt="${esc(label)}"></button>
     <figcaption>${esc(label)}${mode && mode.length > 1 ? ' · ' + esc(mode) : ''}</figcaption></figure>`,
       )
       .join('');
@@ -125,58 +54,109 @@
   function facts(list) {
     return `<div class="facts">${list.map(([n, s]) => `<div><b>${esc(n)}</b><p>${esc(s)}</p></div>`).join('')}</div>`;
   }
-  $('#rows').innerHTML = cases
-    .map(
-      (c) => `<a class="row" id="row-${c.id}" href="#case-${c.id}">
-  <img loading="lazy" alt="" data-src="${c === auto ? img('os/orders') : 'assets/img/cover/' + c.id + '-s.jpg'}">
-  <h3>${esc(c.n)}</h3><span>${esc(c.tag)}<small>${esc(c.status)}</small></span>${icon('outward')}</a>`,
-    )
-    .join('');
-  $('#exhibit').innerHTML = ['gratuito', 'myata', 'chuburu']
-    .map((id) => byId.get(id))
-    .map(
-      (c) =>
-        `<a href="#case-${c.id}"><img loading="lazy" data-src="${img(c.gallery[0][0])}" alt=""><h3>${esc(c.n)} ${icon('outward')}</h3>${esc(c.tag)}</a>`,
-    )
-    .join('');
-  const proofs = [
-    ['salamuri', 'Как гость выбирает блюдо?', 'How do guests choose a dish?'],
-    ['autoservice', 'Как распределить записи?', 'How are bookings assigned?'],
-    ['chuburu', 'Как принять заказ в Telegram?', 'How do orders work in Telegram?'],
-  ];
-  $$('#business .row').forEach((a, i) => {
-    const [id, ru, eng] = proofs[i];
-    a.insertAdjacentHTML(
-      'afterend',
-      `<a class="proof more" href="#case-${id}">${tr(ru, eng)} · ${byId.get(id).n} ${icon('arrow')}</a>`,
-    );
-  });
-  const previews = $$('#exhibit img,#rows img');
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            const img = entry.target;
-            img.src = img.dataset.src;
-            observer.unobserve(img);
-          }
-      },
-      { rootMargin: '160px' },
-    );
-    previews.forEach((img) => observer.observe(img));
-  } else previews.forEach((img) => (img.src = img.dataset.src));
-  const A = D.arena;
-  $('#arena-body').innerHTML = `<p>${esc(A.lead)}</p><p>${esc(A.status)}</p>${facts(A.facts)}
-  ${A.modules.map(([, name, info]) => `<details><summary>${esc(name)}</summary><p>${esc(info)}</p></details>`).join('')}
-  <p>${esc(A.note)}</p><div class="gallery">${gallery(A.shots)}</div>`;
-  $('#labs').innerHTML = D.lab
-    .map(
-      ([name, status, info]) =>
-        `<details><summary>${esc(name)}<small>${esc(status)}</small></summary><p>${esc(info)}</p></details>`,
-    )
-    .join('');
-  $('#rail').innerHTML = gallery(D.more);
+  let observer;
+  function catalogue() {
+    title = document.title;
+    const D = JSON.parse(JSON.stringify(window.QS_DATA));
+    const copy = window['QS_DATA_' + window.QS_LANG.toUpperCase()];
+    if (copy) {
+      D.cases.forEach(c => Object.assign(c,copy.cases[c.id]));
+      Object.assign(D.arena,copy.arena);
+      D.lab = copy.lab;
+      D.more = copy.more;
+    }
+    D.cases.push(window.qsFreight(t));
+    auto = {
+      id: 'autoservice',
+      n: 'AutoService OS',
+      tag: t('Запись и CRM для автосервиса'),
+      status: t('Собственный продукт · Локальная версия с демоданными'),
+      lead: t('Клиент выбирает время в Telegram. Администратор видит запись в CRM и распределяет машины по боксам. Мастер находит историю визитов в карточке автомобиля.'),
+      problem: t('Проследить путь одной машины от записи до завершения работ и сохранить историю обслуживания для следующего визита.'),
+      role: t('Разработка продукта и интерфейса CRM'),
+      arch: [
+        [
+          t('Заказ-наряды'),
+          t('На одном экране видны статус заказа, мастер и сумма.'),
+        ],
+        [
+          t('Аналитика'),
+          t('Заказы, выручку и средний чек можно сравнить по мастерам.'),
+        ],
+        [
+          t('Финансы'),
+          t('В отчёте собраны поступления, задолженность и выручка по дням.'),
+        ],
+      ],
+      demo: { type: 'local' },
+      gallery: [
+        ['os/orders', t('Заказ-наряды')],
+        ['os/analytics', t('Аналитика')],
+        ['os/mobile', t('Аналитика на телефоне'), 'm'],
+        ['os/finance', t('Финансы')],
+      ],
+    };
+    byId = new Map([...D.cases, auto].map((c) => [c.id, c]));
+    cases = [...new Set([...featured, ...byId.keys()])].map((id) => byId.get(id));
+    auto.status = t('Собственный продукт · локальное демо');
+    byId.get('travion').status = t('Демонстрационный проект');
+    byId.get('salamuri').status = t('Клиентская работа');
+    $('#rows').innerHTML = cases
+      .map(
+        (c) => `<a class="row" id="row-${c.id}" href="#case-${c.id}">
+    <img loading="lazy" alt="" data-src="${c === auto ? img('os/orders') : 'assets/img/cover/' + c.id + '-s.jpg'}">
+    <h3>${esc(c.n)}</h3><span>${esc(c.tag)}<small>${esc(c.status)}</small></span>${icon('outward')}</a>`,
+      )
+      .join('');
+    $('#exhibit').innerHTML = ['gratuito', 'myata', 'chuburu']
+      .map((id) => byId.get(id))
+      .map(
+        (c) =>
+          `<a href="#case-${c.id}"><img loading="lazy" data-src="${img(c.gallery[0][0])}" alt=""><h3>${esc(c.n)} ${icon('outward')}</h3>${esc(c.tag)}</a>`,
+      )
+      .join('');
+    $$('.proof').forEach(el => el.remove());
+    const proofs = [
+      ['salamuri', 'Как гость выбирает блюдо?'],
+      ['autoservice', 'Как распределить записи?'],
+      ['chuburu', 'Как принять заказ в Telegram?'],
+    ];
+    $$('#business .row').forEach((a, i) => {
+      const [id, ru] = proofs[i];
+      a.insertAdjacentHTML(
+        'afterend',
+        `<a class="proof more" href="#case-${id}">${t(ru)} · ${byId.get(id).n} ${icon('arrow')}</a>`,
+      );
+    });
+    const previews = $$('#exhibit img,#rows img');
+    if ('IntersectionObserver' in window) {
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries)
+            if (entry.isIntersecting) {
+              const img = entry.target;
+              img.src = img.dataset.src;
+              observer.unobserve(img);
+            }
+        },
+        { rootMargin: '160px' },
+      );
+      previews.forEach((img) => observer.observe(img));
+    } else previews.forEach((img) => (img.src = img.dataset.src));
+    const A = D.arena;
+    $('#arena-body').innerHTML = `<p>${esc(A.lead)}</p><p>${esc(A.status)}</p>${facts(A.facts)}
+    ${A.modules.map(([, name, info]) => `<details><summary>${esc(name)}</summary><p>${esc(info)}</p></details>`).join('')}
+    <p>${esc(A.note)}</p><div class="gallery">${gallery(A.shots)}</div>`;
+    $('#labs').innerHTML = D.lab
+      .map(
+        ([name, status, info]) =>
+          `<details><summary>${esc(name)}<small>${esc(status)}</small></summary><p>${esc(info)}</p></details>`,
+      )
+      .join('');
+    $('#rail').innerHTML = gallery(D.more);
+  }
+  catalogue();
   const BIZ = [
       'Компания',
       'Автосервис',
@@ -199,16 +179,55 @@
   const bs = { biz: BIZ[0], need: new Set() };
   const chip = (v, on) =>
     `<button type="button" class="chip" aria-pressed="${on}" data-v="${esc(v)}">${esc(t(v))}</button>`;
-  const lc = (x) => (
-    (x = t(x)),
-    /^(QR|NFC|CRM|Яндекс|Yandex|Telegram)/.test(x) ? x : x[0].toLowerCase() + x.slice(1)
-  );
+  const place = $('#place'), format = $('#format');
+  const cities = {msk:'Москва', tbs:'Тбилиси', kut:'Кутаиси'};
+  let selectedCity = 'msk';
+  function selectCity(id) {
+    selectedCity = id;
+    const moscow = id === 'msk';
+    $$('.atlas button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.place===id));
+    $('.visit small').textContent = t(moscow?'Россия':'Грузия');
+    $('.visit h3').textContent = t(cities[id]);
+    $('.visit p').textContent = t(moscow ?
+      'Встретимся в Москве или в пределах 15–20 км от МКАД. Место и время согласуем заранее.' :
+      'Встречу может провести местный представитель QISONA. Место и время согласуем заранее.');
+    if (!reduced.matches) $('.visit div').animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:230});
+  }
+  function team() {
+    $$('.portrait').forEach(el=>{
+      if (el.querySelector('img')) return;
+      const name = el.nextElementSibling.textContent.split(' ');
+      el.textContent = name[0][0]+name.at(-1)[0];
+    });
+  }
+  team();
+  selectCity(selectedCity);
+  $$('.atlas button').forEach(b=>b.onclick=()=>selectCity(b.dataset.place));
+  $('.visit a').onclick=()=>{
+    format.value='local';
+    place.value=selectedCity;
+    updateFormat();
+    requestAnimationFrame(()=>format.focus({preventScroll:true}));
+  };
+  function updateFormat() {
+    const local=format.value==='local';
+    $('#place option[value=other]').disabled=local;
+    if(local && place.value==='other') place.value=selectedCity;
+    if(place.value!=='other') selectCity(place.value);
+    bupd();
+  }
+  place.onchange=format.onchange=updateFormat;
   function btext() {
-    const nm = $('#nm').value.trim(),
-      n = [...bs.need];
-    if (LANG === 'en')
-      return `Hello! ${nm ? nm + '. ' : ''}Business type: ${lc(bs.biz)}.\nWe need: ${n.length ? n.map(lc).join(', ') : t('пока не знаю, нужна консультация')}.\nWhat would the timeline and cost be?`;
-    return `Здравствуйте! ${nm ? nm + '. ' : ''}Тип бизнеса: ${lc(bs.biz)}.\nНужно: ${n.length ? n.map(lc).join(', ') : 'пока не знаю, нужна консультация'}.\nПодскажите сроки и стоимость.`;
+    const nm=$('#nm').value.trim(), local=format.value==='local';
+    return [
+      t('Здравствуйте!'), nm,
+      t('Тип бизнеса')+': '+t(bs.biz),
+      t('Нужно')+': '+([...bs.need].map(t).join(', ') || t('пока не знаю, нужна консультация')),
+      t('Формат')+': '+t(local?'Лично':'Онлайн'),
+      place.value!=='other' && t('Город')+': '+t(cities[place.value]),
+      local && t('Хочу согласовать время встречи.'),
+      t('Подскажите сроки и стоимость.')
+    ].filter(Boolean).join('\n');
   }
   function brender() {
     $('#biz').innerHTML = BIZ.map((b) => chip(b, b === bs.biz)).join('');
@@ -308,10 +327,7 @@
         return d.items.map(([label, src, poster]) => [
           label,
           poster,
-          tr(
-            'Заказ из каталога попадает к менеджеру. После оплаты CRM списывает товар со склада.',
-            'An order goes to the manager. Payment updates the stock in the CRM.',
-          ),
+          t('Заказ из каталога попадает к менеджеру. После оплаты CRM списывает товар со склада.'),
           src,
         ]);
       case 'vardis':
@@ -319,10 +335,7 @@
           ['home', 'admin'].map((key) => [
             lang.toUpperCase() + ' · ' + (key === 'admin' ? 'CRM' : t('Сайт')),
             key === 'admin' ? 'v-admin' : lang === 'ka' ? 'v-ka' : 'v-ru',
-            tr(
-              'Язык и раздел применяются при запуске демо.',
-              'Language and section are applied on launch.',
-            ),
+            t('Язык и раздел применяются при запуске демо.'),
             d.src + '#' + lang + '-' + key,
           ]),
         );
@@ -351,16 +364,18 @@
     } catch {}
     $('#above').hidden = !(state.bay && state.route && state.menu);
   }
+  let bayStep;
   function workshop(panel) {
-    const bay = tr('Бокс', 'Bay');
+    const bay = t('Бокс');
     const car = 'Škoda Octavia · А 247 МК';
-    const service = tr('Замена масла', 'Oil change');
+    const service = t('Замена масла');
     panel.setAttribute('aria-live', 'polite');
     let selected = state.bay;
     function draw(step) {
-      const names = [tr('Запись', 'Booking'), bay, tr('Карточка авто', 'Vehicle record')];
-      panel.innerHTML = `<small>${tr('Учебные данные · всё вымышлено', 'Practice data · fictional booking')}</small>
-        <h3>${step === 1 ? tr('Распределение записи', 'Assign a booking') : names[step]}</h3>
+      bayStep=step;
+      const names = [t('Запись'), bay, t('Карточка авто')];
+      panel.innerHTML = `<small>${t('Учебные данные · всё вымышлено')}</small>
+        <h3>${step === 1 ? t('Распределение записи') : names[step]}</h3>
         <strong>${car}</strong><p>11:00 – 11:45　·　${service}</p>
         <div class="actions"></div>`;
       function button(label, fn, primary = true) {
@@ -375,11 +390,11 @@
       }
       panel.insertAdjacentHTML(
         'afterbegin',
-        `<div class="schedule">${['01', '03'].map((n) => `<div class="${selected === n ? 'booked' : ''}">${bay} ${n}<br>11:00 · ${selected === n ? 'Škoda' : tr('Свободно', 'Free')}</div>`).join('')}</div>`,
+        `<div class="schedule">${['01', '03'].map((n) => `<div class="${selected === n ? 'booked' : ''}">${bay} ${n}<br>11:00 · ${selected === n ? 'Škoda' : t('Свободно')}</div>`).join('')}</div>`,
       );
-      if (!step) button(tr('К расписанию', 'View schedule'), () => draw(1));
+      if (!step) button(t('К расписанию'), () => draw(1));
       if (step === 1) {
-        $('p', panel).after(tr('Выберите свободный бокс', 'Choose a free bay'));
+        $('p', panel).after(t('Выберите свободный бокс'));
         for (const n of ['01', '03'])
           button(bay + ' ' + n, () => {
             selected = n;
@@ -388,15 +403,15 @@
           });
       }
       if (step === 2)
-        $('p', panel).after(bay + ' ' + selected + ' · ' + tr('Запланировано', 'Scheduled'));
+        $('p', panel).after(bay + ' ' + selected + ' · ' + t('Запланировано'));
       if (step) {
         button(
-          step === 1 ? tr('Детали записи', 'Booking details') : tr('Изменить бокс', 'Change bay'),
+          step === 1 ? t('Детали записи') : t('Изменить бокс'),
           () => draw(step - 1),
           false,
         );
         button(
-          tr('Сбросить', 'Reset'),
+          t('Сбросить'),
           () => {
             selected = null;
             save('bay', null);
@@ -406,7 +421,7 @@
         );
       }
     }
-    draw(selected ? 2 : 1);
+    draw(bayStep ?? (selected ? 2 : 1));
   }
 
   function freight(panel, c) {
@@ -418,14 +433,12 @@
       'Новосибирск',
       'Ростов-на-Дону',
     ];
-    const names = en
-      ? ['St Petersburg', 'Kazan', 'Krasnodar', 'Yekaterinburg', 'Novosibirsk', 'Rostov-on-Don']
-      : cities;
-    panel.innerHTML = `<div class="map"><small>${tr('Схема маршрута', 'Route diagram')}</small><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path fill="none" stroke="#ff542f" stroke-width="3"/><circle cx="15" cy="36" r="6"/><circle r="6"/></svg><strong></strong></div><div class="route"><small>${tr('Откуда', 'From')}</small><strong>${tr('Москва', 'Moscow')}</strong>
-      <label>${tr('Куда', 'To')}<select id="city">${names.map((n, i) => `<option value="${cities[i]}">${n}</option>`).join('')}</select></label></div>
-      <label>${tr('Грузоподъёмность · тентованный кузов', 'Payload · curtain-side truck')}<select id="tons">${[1.5, 3, 5, 10, 20].map((n) => `<option value="${n}">${n} ${tr('т', 't')}</option>`).join('')}</select></label>
-      <button class="btn primary">${tr('Подтвердить маршрут', 'Confirm route')}</button><p role="status"></p><a class="more" target="_blank" rel="noopener">${tr('Рассчитать в новой вкладке', 'Calculate in new tab')} ${icon('outward')}</a>
-      <p>${tr('Расчёт демонстрационный. Заявка останется черновиком на устройстве. Ничего не отправлено.', 'Demo quote in Russian. The request stays on your device as a draft. Nothing has been sent.')}</p>`;
+    const names = cities.map(t);
+    panel.innerHTML = `<div class="map"><small>${t('Схема маршрута')}</small><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path fill="none" stroke="#ff542f" stroke-width="3"/><circle cx="15" cy="36" r="6"/><circle r="6"/></svg><strong></strong></div><div class="route"><small>${t('Откуда')}</small><strong>${t('Москва')}</strong>
+      <label>${t('Куда')}<select id="city">${names.map((n, i) => `<option value="${cities[i]}">${n}</option>`).join('')}</select></label></div>
+      <label>${t('Грузоподъёмность · тентованный кузов')}<select id="tons">${[1.5, 3, 5, 10, 20].map((n) => `<option value="${n}">${n} ${t('т')}</option>`).join('')}</select></label>
+      <button class="btn primary">${t('Подтвердить маршрут')}</button><p role="status"></p><a class="more" target="_blank" rel="noopener">${t('Рассчитать в новой вкладке')} ${icon('outward')}</a>
+      <p>${t('Расчёт демонстрационный. Заявка останется черновиком на устройстве. Ничего не отправлено.')}</p>`;
     if (state.route) {
       $('#city').value = state.route.to;
       $('#tons').value = state.route.tons;
@@ -439,17 +452,14 @@
       $('.map circle:last-child').setAttribute('cx', x);
       $('.map circle:last-child').setAttribute('cy', y);
       $('.map strong').textContent =
-        tr('Москва', 'Moscow') + ' → ' + names[i] + ' · ' + $('#tons').value + tr(' т', ' t');
+        t('Москва') + ' → ' + names[i] + ' · ' + $('#tons').value + t(' т');
       status.textContent =
         state.route?.to === cities[i] && state.route.tons === $('#tons').value
-          ? tr('Направление выбрано', 'Route confirmed')
+          ? t('Направление выбрано')
           : '';
       $('button', panel).onclick = () => {
         save('route', { to: cities[i], tons: $('#tons').value });
-        status.textContent = tr(
-          'Направление выбрано. На улице фура отъедет от рампы.',
-          'Route saved. The truck will leave the dock when you return.',
-        );
+        status.textContent = t('Направление выбрано. На улице фура отъедет от рампы.');
       };
       const url = new URL(c.demo.src);
       url.search = new URLSearchParams({
@@ -467,19 +477,17 @@
   function restaurant(panel, c) {
     panel.classList.add('menu');
     const frame = document.createElement('iframe');
-    frame.title = tr('Гостевое меню', 'Guest menu');
-    frame.src = c.demo.a.src + '?lang=' + LANG;
-    panel.innerHTML = `<button class="more">${tr('Панель владельца', 'Owner dashboard')} ${icon('outward')}</button><p role="status">${tr('Загружаю меню…', 'Loading menu…')}</p>`;
+    frame.title = t('Гостевое меню');
+    frame.src = c.demo.a.src + '?lang=' + (window.QS_LANG === 'ru' ? 'ru' : 'en');
+    panel.innerHTML = `<button class="more">${t('Панель владельца')} ${icon('outward')}</button><p role="status">${t('Загружаю меню…')}</p>`;
     panel.insertAdjacentHTML(
       'beforeend',
-      `<a class="more" href="${frame.src}" target="_blank" rel="noopener">${tr('Меню в новой вкладке', 'Menu in new tab')} ${icon('outward')}</a><button class="sample more" data-shot="${img(c.demo.a.poster)}">${tr('Пример меню', 'Sample menu')}</button>`,
+      `<a class="more" href="${frame.src}" target="_blank" rel="noopener">${t('Меню в новой вкладке')} ${icon('outward')}</a><button class="sample more" data-shot="${img(c.demo.a.poster)}">${t('Пример меню')}</button>`,
     );
     const timer = setTimeout(() => {
+      if (panel.isConnected) panel.dataset.timeout = 'true';
       if (panel.isConnected)
-        $('p', panel).textContent = tr(
-          'Меню не ответило. Откройте пример или прямую ссылку.',
-          'Menu unavailable. Try the sample or direct link.',
-        );
+        $('p', panel).textContent = t('Меню не ответило. Откройте пример или прямую ссылку.');
     }, 9000);
     const ready = (e) => {
       if (
@@ -499,21 +507,26 @@
       window.removeEventListener('message', ready);
       menuCleanup = () => {};
     };
+    frame.onload = () => {
+      const language = window.QS_LANG === 'ru' ? 'ru' : 'en';
+      frame.contentDocument?.querySelector('[data-lang="'+language+'"]')?.click();
+    };
     panel.append(frame);
     $('button', panel).onclick = () => {
       const admin = document.createElement('iframe');
-      admin.title = tr('Панель владельца', 'Owner dashboard');
+      admin.title = t('Панель владельца');
       admin.src = c.demo.b.src;
       showDialog(admin, 'desktop');
     };
   }
   const demos = { autoservice: workshop, travion: freight, salamuri: restaurant };
-  function showCase(c, initial = 0) {
+  function showCase(c, initial = 0, keepMenu = false) {
     const demo = demos[c.id],
       items = demo ? [] : steps(c);
     const next = cases[(cases.indexOf(c) + 1) % cases.length];
-    view.innerHTML = `
-    <a class="more" id="return" href="#${demo ? 'door-' + c.id : 'row-' + c.id}">${icon('arrow', 'back')}${demo ? tr('Вернуться на улицу', 'Back to the street') : tr('Назад', 'Back')}</a>
+    const target = keepMenu ? document.createElement('main') : view;
+    target.innerHTML = `
+    <a class="more" id="return" href="#${demo ? 'door-' + c.id : 'row-' + c.id}">${icon('arrow', 'back')}${demo ? t('Вернуться на улицу') : t('Назад')}</a>
     ${
       demo
         ? `<section class="try"><div><small>${esc(c.status)}</small><h1>${esc(c.n)}</h1></div>
@@ -528,6 +541,7 @@
       <div id="stage" class="${c.id}"></div>
     </section>`
     }
+    <p class="role">${t('Демо и снимки экранов представлены на языках исходного проекта.')}</p>
     <section class="split grid">
       <div><h2>${t('Задача')}</h2><p>${esc(c.problem)}</p><h3>${t('Роль')}</h3><p>${esc(c.role)}</p>
         ${c.stack ? `<p class="role">${c.stack.map(esc).join(' · ')}</p>` : ''}</div>
@@ -540,11 +554,26 @@
         : ''
     }
     <section><h2>${t('Экраны')}</h2>
-      <p class="role">${c === auto ? tr('Снимки локальной версии · Демоданные', 'Local version screenshots · Sample data') : t('Снимки настоящих страниц проекта.')}</p>
+      <p class="role">${c === auto ? t('Снимки локальной версии · Демоданные') : t('Снимки настоящих страниц проекта.')}</p>
       <div class="gallery">${gallery(c.gallery)}</div>
     </section>
     <div class="case-end"><a id="next-case" href="#case-${next.id}" class="more">${t('Следующий проект')} · ${esc(next.n)} ${icon('outward')}</a>
     <a class="btn primary" href="https://t.me/QisonaRRL" target="_blank" rel="noopener">${icon('send')}${t('Написать в Telegram')}</a></div>`;
+    if (keepMenu) {
+      $('#return').replaceWith($('#return',target));
+      $('.try>div').replaceWith($('.try>div',target));
+      $$('#case > :not(.try):not(#return)').forEach(el=>el.remove());
+      view.append(...[...target.children].filter(el=>!el.matches('.try')));
+      const frame=$('.console iframe');
+      const code=window.QS_LANG==='ru'?'ru':'en';
+      frame.title=t('Гостевое меню');
+      frame.contentDocument?.querySelector('[data-lang="'+code+'"]')?.click();
+      $('.console button').innerHTML=t('Панель владельца')+icon('outward');
+      $('.console .sample').textContent=t('Пример меню');
+      $('.console a').href=c.demo.a.src+'?lang='+code;
+      $('.console a').innerHTML=t('Меню в новой вкладке')+icon('outward');
+      $('.console p').textContent=t($('.console').dataset.timeout ? 'Меню не ответило. Откройте пример или прямую ссылку.' : 'Загружаю меню…');
+    }
     if (demo) {
       const i = featured.indexOf(c.id),
         nextId = featured[(i + 1) % 3];
@@ -556,6 +585,7 @@
         return $('#door-' + id + ' span span').textContent;
       }
     }
+    if (keepMenu) return;
     if (demo) save('seen_' + c.id, true);
     if (demo) return demo($('.console'), c);
     const tabs = $$('.tabs button'),
@@ -566,7 +596,7 @@
       tabs.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
       $('#caption').textContent = desc;
       const mobile = ['s-menu', 's-admin', 'c-home', 'ves-m', 'ves-m2'].includes(poster);
-      stage.innerHTML = `<button class="${mobile ? 'phone' : 'wide'}" data-shot="${img(poster)}" aria-label="${tr('Увеличить', 'Enlarge')} · ${esc(label)}"><img src="${img(poster)}" alt="${esc(label)}"></button>`;
+      stage.innerHTML = `<button class="${mobile ? 'phone' : 'wide'}" data-shot="${img(poster)}" aria-label="${t('Увеличить')} · ${esc(label)}"><img src="${img(poster)}" alt="${esc(label)}"></button>`;
       if (!reduced.matches && stage.animate)
         stage.firstElementChild.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 170 });
       const action = t('Запустить живое демо');
@@ -648,7 +678,7 @@
     block.style.setProperty('--lamp', state.menu ? '79%' : '-100%');
     pause.setAttribute('aria-pressed', !!state.paused);
     pause.lastChild?.nodeType === 3 && pause.lastChild.remove();
-    pause.append(state.paused ? tr('Включить 3D', 'Enable 3D') : tr('Стоп-кадр', 'Pause'));
+    pause.append(state.paused ? t('Включить 3D') : t('Стоп-кадр'));
     pause.hidden = unavailable || reduced.matches || !window.WebGL2RenderingContext;
     if (
       !loading &&
@@ -702,6 +732,7 @@
     document.title = c ? c.n + ' · QISONA' : title;
     if (c) {
       previous = c.id;
+      bayStep=undefined;
       showCase(c, state?.step || 0);
       view.querySelector('h1').tabIndex = -1;
       scrollTo(0, state?.y || 0);
@@ -753,7 +784,7 @@
     render(state, transition);
   }
   document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target)) toggleMenu(false);
+    if (!menu.contains(e.target) && !e.target.closest('.language')) toggleMenu(false);
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)
       return;
@@ -782,5 +813,31 @@
     if (e.key === 'Escape' && !$('#end').hidden) finish(false);
   });
   $('#above').hidden = !(state.bay && state.route && state.menu);
+  window.addEventListener('qs-language',()=>{
+    const opened=$$('#lab details').map(d=>d.open);
+    const active=$$('.tabs button').findIndex(b=>b.getAttribute('aria-pressed')==='true');
+    const route=[$('#city')?.value,$('#tons')?.value];
+    const section=$$('#case section').findIndex(el=>el.getBoundingClientRect().bottom>0);
+    const offset=$$('#case section')[section]?.getBoundingClientRect().top;
+    catalogue();
+    $$('#lab details').forEach((d,i)=>d.open=opened[i]);
+    team();
+    selectCity(selectedCity);
+    brender();
+    toggleMenu($('#nav').classList.contains('expanded'));
+    syncMotion();
+    const c=current();
+    if (c) {
+      document.title=c.n+' · QISONA';
+      showCase(c,Math.max(0,active),c.id==='salamuri');
+      if(route[0]){
+        $('#city').value=route[0];
+        $('#tons').value=route[1];
+        $('.console').onchange();
+      }
+      if(section>=0) scrollBy({top:$$('#case section')[section].getBoundingClientRect().top-offset,behavior:'instant'});
+    }
+  });
   render(history.state);
 })();
+

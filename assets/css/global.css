@@ -1,0 +1,89 @@
+/* Locale controls and international text */
+:lang(ka):is(body,h1,h2,h3,p,a,button,small,strong,summary,select,input,span,b),
+:lang(tr):is(body,h1,h2,h3,p,a,button,small,strong,summary,select,input,span,b) {
+  font-family: Onest, "Noto Sans Georgian", "Sylfaen", "DejaVu Sans", sans-serif;
+  letter-spacing: normal;
+}
+html[lang=ka] :is(h1,h2,h3,summary) {line-height:1.28}
+.language {display:inline-flex;position:relative;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #ffffff50;border-radius:30px;font-size:14px;color:#fff}
+.language svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5}
+.language select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.language:focus-within {outline:3px solid #ff7654;outline-offset:3px}
+nav .language {display:none}
+.bar, header nav {gap:clamp(12px,1.9vw,30px)}
+.people,.geo,.meeting-fields {display:grid;gap:clamp(12px,1.7vw,28px)}
+.people {grid-template-columns:repeat(3,minmax(0,1fr));margin:32px 0}
+.people article {padding:clamp(18px,2.1vw,38px);border:1px solid var(--line);border-radius:16px;transition:background .28s,border-color .28s}
+.people article:hover {background:#fffaf0;border-color:#bf8974}
+.portrait {width:72px;aspect-ratio:1;border-radius:50%;background:#171d25;color:#ff876c;display:grid;place-items:center;overflow:hidden;font-size:23px}
+.portrait img {width:100%;height:100%;object-fit:cover}
+.people h3,.visit h3 {margin:24px 0 8px;font-size:clamp(21px,1.9vw,34px);line-height:1.15}
+.people strong {font-size:16px;color:#99391f}
+.people p,#team details p,#meet p {margin:15px 0;max-width:60ch;font-size:clamp(16px,1.18vw,21px);line-height:1.5}
+.geo {grid-template-columns:1.45fr 1fr;background:#141a22;color:#f4f1ea;border-radius:16px;overflow:hidden;margin-top:30px}
+.atlas {min-height:340px;position:relative;background:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px),radial-gradient(ellipse at 60% 40%,#303f4b,#19212a);background-size:35px 35px,35px 35px,cover}
+.atlas svg {position:absolute;inset:0;width:100%;height:100%;stroke:#ff9b7a;stroke-dasharray:4 4;fill:none}
+.atlas .sea {fill:#10161e;stroke:#596774;stroke-dasharray:none}
+.atlas button {position:absolute;min-height:44px;padding:0 10px;background:#111720ed;border-radius:24px;display:flex;align-items:center;gap:9px;color:white;font-size:15px;transition:background .3s}
+.atlas button:before {content:'';width:10px;height:10px;border-radius:50%;background:#fff}
+.atlas button[aria-pressed=true]:before {background:#ff754e;box-shadow:0 0 0 5px #ff744433}
+.atlas button:is(:hover,[aria-pressed=true]) {background:#394857}
+[data-place=msk] {left:41%;top:19%;transform:translate(-15px,-50%)}
+[data-place=kut] {right:35%;top:77%;transform:translate(15px,-50%);flex-direction:row-reverse}
+[data-place=tbs] {right:20%;top:85%;transform:translate(15px,-50%);flex-direction:row-reverse}
+.atlas button[data-place=kut] {margin-top:-17px}
+.atlas button[data-place=tbs] {margin-top:12px}
+.atlas small {position:absolute;bottom:10px;left:14px;font-size:12px;color:#bdc9d3}
+.visit {padding:clamp(22px,3vw,56px);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:22px}
+.visit small {color:#ff9878}
+.visit h3 {font-size:clamp(28px,3.8vw,64px);margin-top:8px}
+.visit .btn.primary {background:#f4f1ea;color:#141a22;border-radius:32px}
+.visit .btn.primary:hover {background:#ffd2bf}
+.meeting-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+.meeting-fields select {display:block;width:100%;min-height:48px;color:white;background:#202733;border:1px solid #aeb7c2;border-radius:8px;padding:8px;font:inherit;margin-top:8px}
+#case,.q-page,section,.btn,.more,footer {overflow-wrap:anywhere}
+html[lang=ka] .pitch h1,html[lang=tr] .pitch h1 {font-size:min(5.5vw,8svh);line-height:1.1}
+@media(max-width:1100px){
+  header .reach{display:none}
+  .people {grid-template-columns:1fr}
+  .people article {display:grid;grid-template-columns:auto 1fr;column-gap:20px}
+  .portrait {grid-row:span 3}
+  .people h3 {margin-top:0}
+}
+@media(max-width:940px){
+  .geo{grid-template-columns:1fr}
+  .visit {padding-top:10px}
+  .visit p{min-height:4.5em}
+  header nav {font-size:14px}
+}
+@media(max-aspect-ratio:1/1),(max-width:850px){
+  html[lang=ka] .pitch h1,html[lang=tr] .pitch h1 {font-size:min(9vw,5.6svh)}
+}
+@media(max-width:760px){
+  nav .language {display:inline-flex;justify-self:start;margin:12px 0}
+  .bar {gap:8px}
+  .guide .more {font-size:clamp(11px,3.45vw,14px)}
+  .people article{display:block}
+  .people h3{margin-top:16px}
+  .portrait {width:56px;font-size:18px}
+  .q-split>* {min-width:0}
+}
+@media(max-width:460px){
+  .meeting-fields {grid-template-columns:1fr}
+  .atlas small{top:12px;bottom:auto}
+  .guide .more svg {display:none}
+  .guide #motion svg{display:block}
+  .bar .logo {font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  .people article,.atlas button{transition:none}
+}
+.geo {--muted:#d0d8e2}
+.visit :is(h3,.btn) {max-width:100%}
+.try > *, .console label, .console select, .people article {min-width:0}
+.console select, .console button, .form .btn, .chip {max-width:100%}
+#contact .meeting-fields select:focus-visible {outline:3px solid #ff7654;outline-offset:3px}
+@media(min-width:761px) and (max-width:980px){
+  .bar,header nav {gap:12px}
+  .bar .logo {font-size:21px}
+}
