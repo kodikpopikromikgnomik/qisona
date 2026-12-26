@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QISONA Atlas · Два направления</title>
+<link rel="stylesheet" href="atlas.css">
+</head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><defs>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2m-16 0 2-2M18 6l2-2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/></symbol>
+</defs></svg>
+<main>
+<header>
+<a href="#home" class="brand"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M14 20A9 9 0 1 1 18 18M13 13L22 22"/></svg>QISONA</a>
+<nav><a href="#projects">Проекты</a><a href="#lab">Лаборатория</a><a href="#meet">География</a><a href="#team">Команда</a></nav>
+<div class="opts"><button id="theme" title="Сменить концепцию"><svg><use href="#sun"/></svg><svg><use href="#moon"/></svg></button>
+<a class="brief" href="#contact">Обсудить задачу <svg><use href="#arr"/></svg></a>
+<button id="menu" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></svg></button></div>
+</header>
+<section class="hero" id="home">
+<div class="scene">
+<img class="day" src="paper.webp" alt="Архитектурный чертёж квартала с гаражом, терминалом и рестораном">
+<img class="night" src="night.webp" alt="Квартал в сумерках">
+<div id="marks"></div></div>
+<article>
+<div class="kicker"><i></i><span class="day">QISONA ATLAS</span><span class="night">ЦИФРОВАЯ СТУДИЯ</span></div>
+<h1 class="day">Сайты и CRM<br><em>для бизнеса</em><b>.</b></h1>
+<h1 class="night">QISONA<br><em>Atlas</em><b>.</b></h1>
+<p class="day">Создаём сайты, приложения для Telegram и&nbsp;системы управления заказами. Работаем по&nbsp;всему миру.</p>
+<p class="night">Проектируем и разрабатываем сайты, CRM и&nbsp;приложения для Telegram. Работаем по&nbsp;всему миру.</p>
+<div class="actions"><a href="#projects" class="main">Смотреть проекты <svg><use href="#arr"/></svg></a><button id="explore"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10"/></svg>Исследовать</button></div>
+</article>
+</section>
+<div class="rail"><div class="railhead"><span class="kicker">Квартал</span><a href="#projects">Каталог / 08 <svg><use href="#arr"/></svg></a></div><div id="trio"></div></div>
+</main>
+<section id="detail" hidden><button id="close" aria-label="Закрыть">×</button><div id="info"></div></section><section id="projects"><div class="head"><h2>Проекты</h2><a href="#home">К кварталу ↑</a></div><div id="list"></div></section>
+<script src="atlas.js"></script>
+</body></html>
