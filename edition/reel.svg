@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640">
+ <defs>
+   <linearGradient id="t" x1="0" x2="1" y1=".15" y2=".84">
+    <stop stop-color="#f3f1eb"/><stop offset=".14" stop-color="#c5ced8"/><stop offset=".34" stop-color="#71849a"/><stop offset=".44" stop-color="#34445a"/><stop offset=".62" stop-color="#101a2d"/><stop offset=".84" stop-color="#d1a878"/><stop offset=".89" stop-color="#f3f1eb"/><stop offset=".94" stop-color="#71849a"/><stop offset="1" stop-color="#293548"/>
+   </linearGradient>
+   <linearGradient id="shade">
+     <stop stop-color="#101a2d"/><stop offset=".34" stop-color="#101a2d"/><stop offset=".64" stop-color="#101a2d" stop-opacity="0"/>
+   </linearGradient>
+   <path id="blade" d="M167 -11 C263 -174 432 -185 584 -146 L594 -112 C406 -165 309 -125 173 18Z" fill="url(#t)" stroke="#101a2d" stroke-width="1"/>
+   <g id="five">
+     <use href="#blade"/><use href="#blade" transform="rotate(5)"/><use href="#blade" transform="rotate(10)"/>
+     <use href="#blade" transform="rotate(15)"/><use href="#blade" transform="rotate(20)"/>
+   </g>
+   <g id="quarter">
+     <use href="#five"/><use href="#five" transform="rotate(25)"/><use href="#five" transform="rotate(50)"/>
+     <use href="#blade" transform="rotate(75)"/><use href="#blade" transform="rotate(80)"/><use href="#blade" transform="rotate(85)"/>
+   </g>
+   <g id="shell">
+     <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+   </g>
+ </defs>
+ <rect width="1600" height="640" fill="#101a2d"/>
+ <g transform="translate(1130 313) rotate(34) scale(.8 1.08)">
+   <use href="#shell" transform="translate(150 34) scale(.84)"/>
+   <use href="#shell"/>
+   <circle r="177" fill="none" stroke="#101a2d" stroke-width="18"/>
+   <circle r="169" fill="none" stroke="#d4ec54" stroke-width="3"/>
+   <path d="M95 -14 H660 V36 H95Z" fill="#101a2d"/>
+   <path d="M95 -14 H660 V-4 H95Z" fill="#d4ec54"/>
+ </g>
+ <rect width="1600" height="640" fill="url(#shade)"/>
+</svg>

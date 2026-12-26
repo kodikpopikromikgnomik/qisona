@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101a2d">
+  <title>404 · QISONA</title>
+  <link rel="icon" href="/qisona/favicon.svg">
+  <style>
+    @font-face {font-family:Golos;src:url('/qisona/edition/golostext.ttf');font-display:swap;font-weight:400 700}
+    @font-face {font-family:Geo;src:url('/qisona/edition/notosansgeorgian.ttf');font-display:swap;unicode-range:U+10A0-10FF}
+    body{margin:0;background:#101a2d;color:#f3f1eb;font:17px/1.45 Golos,Geo,sans-serif}
+    main{max-width:1600px;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:0 6vw;margin:auto}
+    header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0}
+    header{border-bottom:1px solid #71849a}
+    header a{font-size:23px;font-weight:600;letter-spacing:-.05em}
+    a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+    a:hover,a:focus-visible{color:#d4ec54}
+    select{background:#101a2d;color:#f3f1eb;border:none;font:inherit;min-height:44px}
+    article{display:grid;align-items:center;grid-template-columns:37% 1fr;gap:4vw;padding:4vw 0}
+    svg{width:100%;height:auto}
+    h1{font-size:clamp(34px,4vw,70px);font-weight:500;line-height:1.04;letter-spacing:-.045em;margin:.45em 0;overflow-wrap:anywhere}
+    :lang(ka) h1{letter-spacing:0;line-height:1.22}
+    p{margin:0;color:#c5ced8;max-width:35ch}
+    strong{color:#d4ec54;font:500 17px monospace}
+    nav{border-top:1px solid #71849a;flex-wrap:wrap;font-size:clamp(16px,1.8vw,28px)}
+    nav a:after{content:'↗';margin-left:.5em;color:#d4ec54}
+    @media(max-width:760px){article{grid-template-columns:1fr;gap:30px;padding:28px 0}nav{justify-content:flex-start;gap:0 24px}header{padding:10px 0}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/qisona/">QISONA</a>
+      <select aria-label="Язык">
+        <option value="ru" lang="ru">Русский</option>
+        <option value="en" lang="en">English</option>
+        <option value="ka" lang="ka">ქართული</option>
+        <option value="tr" lang="tr">Türkçe</option>
+      </select>
+    </header>
+    <article>
+      <div>
+        <strong>404 / QISONA ATLAS</strong>
+        <h1>Проход закрыт</h1>
+        <p>Такой страницы нет. Выберите другой маршрут.</p>
+      </div>
+      <svg viewBox="-600 -420 1200 840" aria-hidden="true">
+        <defs>
+          <linearGradient id="titanium"><stop stop-color="#324865"/><stop offset=".2" stop-color="#c5ced8"/><stop offset=".3" stop-color="#71849a"/><stop offset="1" stop-color="#172435"/></linearGradient>
+          <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#526780"/><stop offset="1" stop-color="#101a2d"/></linearGradient>
+          <g id="arch">
+            <path d="M-570 390V-240L-460 -390H460L570 -240V390H480V-183L391 -312H-391L-480 -183V390Z" fill="#121d30"/>
+            <path d="M-570 390V-240L-460 -390H460L570 -240V390H544V-222L442 -369H-442L-544 -222V390Z" fill="url(#titanium)"/>
+            <path d="M-537 220V-220L-438 -361H438L537 -220V220" stroke="#71849a" stroke-width="3" fill="none"/>
+            <path d="M-537 220V40M537 220V40" stroke="#d1a878" stroke-width="13"/>
+            <path d="M-210 -357H210" stroke="#f3f1eb" stroke-width="8"/>
+          </g>
+          <g id="set">
+            <use href="#arch" transform="scale(.56)"/>
+            <use href="#arch" transform="scale(.68)"/>
+            <use href="#arch" transform="scale(.82)"/>
+            <use href="#arch"/>
+          </g>
+          <pattern id="tape" patternUnits="userSpaceOnUse" width="56" height="22" patternTransform="skewX(-35)">
+            <rect width="56" height="22" fill="#101a2d"/>
+            <rect width="28" height="22" fill="#d4ec54"/>
+          </pattern>
+        </defs>
+        <rect x="-600" y="-420" width="1200" height="840" fill="#0b1220"/>
+        <path d="M-600 420 0 0 600 420Z" fill="url(#floor)"/>
+        <path d="M-300 420 0 0 300 420" stroke="#c5ced8" fill="none" stroke-width="2"/>
+        <use href="#set" transform="scale(.43)"/>
+        <use href="#set" transform="scale(.94)"/>
+        <use href="#arch" transform="scale(1.13)"/>
+        <path d="M-150 -290V-210M150 -290V-210" stroke="#71849a" stroke-width="5"/>
+        <rect x="-244" y="-214" width="488" height="202" fill="#101a2d" stroke="#c5ced8" stroke-width="3"/>
+        <text text-anchor="middle" y="-44" font-family="Golos,sans-serif" font-size="200" font-weight="600" fill="#d4ec54">404</text>
+        <path d="M-280 300V146H280V300" fill="none" stroke="#71849a" stroke-width="14"/>
+        <rect x="-310" y="130" width="620" height="39" fill="url(#tape)"/>
+      </svg>
+    </article>
+    <nav>
+      <a href="/qisona/">Главная</a>
+      <a href="/qisona/#works">Проекты</a>
+      <a href="/qisona/#contact">Контакты</a>
+    </nav>
+  </main>
+  <script>
+    const copy={
+      ru:['Язык','Проход закрыт','Такой страницы нет. Выберите другой маршрут.','Главная','Проекты','Контакты'],
+      en:['Language','Passage closed','This page doesn’t exist. Choose another route.','Home','Projects','Contact'],
+      ka:['ენა','გზა დაკეტილია','ეს გვერდი არ არსებობს. აირჩიეთ სხვა მარშრუტი.','მთავარი','პროექტები','კონტაქტი'],
+      tr:['Dil','Geçit kapalı','Bu sayfa mevcut değil. Başka bir rota seçin.','Ana sayfa','Projeler','İletişim']
+    };
+    const selector=document.querySelector('select');
+    function setLanguage(code){
+      const [label, heading, body, ...links]=copy[code];
+      selector.value=code;
+      selector.setAttribute('aria-label', label);
+      document.documentElement.lang=code;
+      document.querySelector('h1').textContent=heading;
+      document.querySelector('p').textContent=body;
+      document.querySelectorAll('nav a').forEach((a,i)=>a.textContent=links[i]);
+      document.querySelectorAll('a').forEach(a=>a.href='/qisona/?lang='+code+a.hash);
+    }
+    let saved;
+    try{saved=localStorage.getItem('qs-lang')}catch{}
+    const query=new URLSearchParams(location.search).get('lang');
+    setLanguage([query,saved,navigator.language.slice(0,2),'en'].find(k=>Object.hasOwn(copy,k)));
+    selector.onchange=()=>setLanguage(selector.value);
+  </script>
+</body>
+</html>

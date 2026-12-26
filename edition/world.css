@@ -1,0 +1,94 @@
+/* QISONA World — the edge of the globe is the primary grid here. */
+#meet,#contact {
+  color:#f3f1eb;background:#101a2d;
+  --line:#71849a9c;--orange:#d4ec54;color-scheme:dark;
+}
+#meet :focus-visible,#contact :focus-visible{outline:2px solid #d4ec54;outline-offset:3px}
+#meet .solid,#contact .primary {background:#d4ec54;color:#101a2d}
+#meet .solid:hover,#contact .primary:hover {background:#f3f1eb}
+#meet .world {
+  display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto auto;
+  gap:0 4vw;align-items:end;
+}
+.availability p,.visit p{color:#c5ced8;max-width:42ch}
+#meet .atlas{margin:24px 0 0;border-bottom:1px solid var(--line);gap:0 clamp(16px,2.4vw,36px)}
+#meet .atlas button{font-size:clamp(16px,1.4vw,25px);padding:6px 0 9px;border-bottom:2px solid transparent}
+#meet .atlas button[aria-pressed=true]{border-color:#d4ec54}
+#meet .visit{align-self:start;margin-top:30px}
+#meet .visit small,#meet .coordinates{font:13px/1.5 ui-monospace,monospace,Geo;color:#c5ced8;letter-spacing:.03em}
+#meet .visit h3{margin:4px 0 10px;font-size:clamp(29px,3vw,60px)}
+#meet .visit time{float:right;color:#d4ec54;font-size:clamp(28px,2.8vw,52px);letter-spacing:-.03em}
+#meet .map{display:block;grid-column:2;grid-row:1/3;align-self:center;background:none;padding:0;border:0;margin:0}
+.planet{position:relative;display:grid;place-items:center;aspect-ratio:1/1}
+.planet>*{grid-area:1/1}
+#globe{width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y pinch-zoom}
+#globe:active{cursor:grabbing}
+#meet .planet>svg{margin:0;border-block:1px solid var(--line)}
+#earth .chosen{fill:#d4ec54;stroke:#101a2d;stroke-width:.7;r:2.6px}
+#meet .coordinates{place-self:start;color:#d4ec54;font-size:12px}
+#overview{place-self:end end;border-bottom:1px solid var(--line)}
+.orbit{place-self:end start;display:flex}
+#meet .orbit button{width:46px;height:46px;border:1px solid var(--line)}
+#meet .orbit svg{height:24px;width:24px;stroke:currentColor}
+#west svg{transform:rotate(180deg)}
+#east{margin-left:-1px}
+
+#team .people article{display:grid;grid-template-columns:15% 40% 1fr;align-items:center;gap:3%;padding:36px 0}
+#team .people h3{font-size:clamp(26px,3.05vw,58px);margin:0 0 10px}
+#team .people strong{color:#475972}
+#team .people svg{width:min(90%,150px);height:auto;stroke-width:1.2}
+#team details p{max-width:70ch}
+#team details p:last-child{color:#475972}
+#showreel{margin-bottom:clamp(50px,8vw,145px)}
+#showreel figure{position:relative;isolation:isolate;color:#f3f1eb;background:#101a2d;overflow:hidden}
+#showreel img{display:block;width:100%;height:auto}
+#showreel figcaption{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  position:absolute;inset:0;padding:4%;margin:0;
+}
+#showreel figcaption span{font:550 clamp(26px,4.2vw,80px)/1 var(--type);letter-spacing:-.06em}
+#showreel figcaption small{font-size:clamp(14px,1.2vw,20px);color:#c5ced8;max-width:29%}
+#showreel video{width:100%;max-height:90svh;background:#101a2d}
+#showreel video:fullscreen{max-height:none}
+
+#contact .more{max-width:100%;gap:12px;font-size:clamp(17px,1.6vw,30px)}
+#contact .telegram{color:#d4ec54;font-size:clamp(24px,2.5vw,44px)}
+#contact .telegram:hover{color:#fff}
+#contact .contact>div:first-child{position:sticky;top:calc(var(--header) + 32px)}
+#contact .chip{color:#f3f1eb}
+#contact .chip:hover{border-color:#d4ec54}
+#contact .chip[aria-pressed=true]{background:#f3f1eb;color:#101a2d}
+#contact input::placeholder{color:#c5ced8}
+#contact select option{background:#101a2d;color:#f3f1eb}
+#contact .msg{color:#f3f1eb;border-left:2px solid #d4ec54}
+#brief label,#brief p{color:#c5ced8}
+#brief input,#brief select,#brief textarea{color:#f3f1eb}
+#brief .btn{padding:9px 16px}
+#brief #st:empty{display:none}
+@media (max-width:980px){
+  #meet .world {grid-template-columns:46% 1fr;gap:0 20px}
+  #team .people article{grid-template-columns:15% 37% 1fr}
+  #contact .contact>div:first-child{position:static}
+}
+@media(max-width:760px){
+  #meet .world{display:flex;flex-direction:column;align-items:stretch}
+  #meet .visit{margin-top:16px;width:100%}
+  #meet .map{width:100%;max-width:460px;margin:12px auto 0}
+  #meet .coordinates{font-size:10px}
+  #meet .atlas{margin-top:8px;justify-content:space-between;gap:0 8px}
+  #meet .atlas button{font-size:15px}
+  #meet .visit p{margin:10px 0 16px}
+  #team .people{margin:24px 0}
+  #team .people article{grid-template-columns:1fr 23%;gap:12px;padding:24px 0}
+  #team .people article svg{grid-column:2;grid-row:1;justify-self:end;width:100%}
+  #team .people article p{grid-column:1/-1;margin:0}
+  #team .people h3{font-size:clamp(20px,5.9vw,30px);margin-bottom:6px}
+  #team .people strong{font-size:14px}
+  #showreel img{height:100%;position:absolute;object-fit:cover;object-position:72% center}
+  #showreel figure{aspect-ratio:4/5}
+  #showreel figcaption{padding:6%;background:linear-gradient(#101a2de0,transparent 36%,transparent 68%,#101a2d)}
+  #showreel figcaption small{max-width:84%;color:#fff}
+  #contact .contact{gap:36px}
+  #contact h2{margin-bottom:16px}
+  #brief .btn{width:100%}
+}
