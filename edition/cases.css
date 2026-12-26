@@ -99,9 +99,38 @@ body:has(#viewer[open]){overflow:hidden}
 }
 @media(max-width:760px){
   #showcase .display{max-width:430px;margin-inline:auto;aspect-ratio:390/844;background:none}
-  #showcase .display[data-mode="0"]{max-width:none;aspect-ratio:1.6}
-  #showcase .display[data-mode="0"][data-id=autoservice]{aspect-ratio:1.5}
+  /* A single, stable mobile artboard in both modes. Keep the entire desktop
+     frame at the top. Two magnified samples below it share the same source
+     and never replace the original. Only visible CSS backgrounds load. */
+  #showcase .display[data-id=autoservice]{--source:url(../assets/img/os/orders.webp);--a:24% 0%;--b:100% 42%;--frame:30.81%}
+  #showcase .display[data-id=travion]{--source:url(../assets/img/shot/travion.jpg);--a:89% 46%;--b:8% 95%}
+  #showcase .display[data-id=salamuri]{--source:url(../assets/img/shot/s-admin-d.jpg);--a:34% 30%;--b:66% 73%}
+  #showcase .display[data-id=gratuito]{--source:url(../assets/img/shot/g-site.jpg);--a:81% 55%;--b:16% 95%;--scale:240%;--factor:"2.4×"}
+  #showcase .display[data-id=myata]{--source:url(../assets/img/shot/m-over.jpg);--a:34% 46%;--b:35% 99%;--scale:220%;--factor:"2.2×"}
+  #showcase .display[data-id=chuburu]{--source:url(chuburu.webp);--a:50% 19%;--b:50% 77%;--scale:230%;--factor:"2.3×"}
+  #showcase .display[data-id=vardis]{--source:url(../assets/img/shot/v-ru.jpg);--a:98% 20%;--b:8% 93%;--scale:230%;--factor:"2.3×"}
+  #showcase .display[data-id=ves]{--source:url(../assets/img/shot/ves-d.jpg);--a:93% 48%;--b:7% 86%}
   #showcase .display::before,#showcase .display::after,#showcase .companion{display:none}
+  #showcase .display[data-mode="0"]{--divider:5.7%;--inset:calc((100% - var(--frame,28.88%) - var(--divider) - 4px)/2)}
+  #showcase .display[data-mode="0"]::before,#showcase .display[data-mode="0"]::after{
+    display:block;inset:auto 0 0;width:100%;height:var(--inset);aspect-ratio:auto;
+    border:0;border-radius:0;mask-image:none;
+    background:var(--source) var(--b)/var(--scale,280%) auto no-repeat;
+  }
+  #showcase .display[data-mode="0"]::before{
+    bottom:calc(var(--inset) + 4px);background-position:var(--a)
+  }
+  #showcase .display .browser img{position:absolute;inset:0 0 auto;height:auto;width:100%}
+  #showcase .browser:lang(ru){--details:"Фрагменты интерфейса"}
+  #showcase .browser:lang(en){--details:"Interface details"}
+  #showcase .browser:lang(ka){--details:"ინტერფეისის დეტალები"}
+  #showcase .browser:lang(tr){--details:"Arayüz ayrıntıları"}
+  #showcase .display .browser::before{
+    content:var(--details) "   ·   " var(--factor,"2.8×");
+    position:absolute;inset:var(--frame,28.88%) 0 auto;height:var(--divider);
+    display:flex;align-items:center;justify-content:center;
+    background:#101a2d;color:#f3f1eb;font-size:13px;font-weight:500;
+  }
   #showcase .display .device{width:100%;height:100%;top:50%;left:50%;box-shadow:0 2px 6px #101a2d20}
   #showcase .display[data-mode="1"] .browser,#showcase .display[data-mode="0"] .phone{visibility:hidden;opacity:0;pointer-events:none;transition:none}
   #showcase .projectHead{margin-bottom:14px}
@@ -115,4 +144,10 @@ body:has(#viewer[open]){overflow:hidden}
   #bench .labPreview{min-height:0;padding:4px}
   #bench .labPreview img{height:clamp(280px,88vw,420px)}
   .caseNext{gap:10px}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  /* The outgoing image is already hidden. Do not start a switch on an empty frame. */
+  #showcase .display .device{transition:none}
+  #showcase [data-mode="1"] .phone,#showcase [data-mode="0"] .browser{animation:deviceSwap .18s ease-out}
+  @keyframes deviceSwap{from{opacity:.9}to{opacity:1}}
 }
