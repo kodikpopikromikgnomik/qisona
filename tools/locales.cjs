@@ -2,6 +2,7 @@
 const fs=require('node:fs');
 global.window={};
 require('../assets/js/messages.js');
+require('../edition/lang.js');
 const {codes,keys,text,filename,base,meta}=require('../assets/js/i18n.js');
 for(const page of ['index','web','crm','telegram']){
   const src=fs.readFileSync(page+'.html','utf8');
@@ -20,6 +21,7 @@ for(const page of ['index','web','crm','telegram']){
     const html=src.replace(/<title>[\s\S]+?(?=<link rel="icon")/,head)
       .replace(/<html lang="\w+"/,`<html lang="${lang}"`)
       .replace(/<body(?: data-page="\w+" data-edition="\w+")?/,`<body data-page="${page}" data-edition="${edition}"`)
+      .replace(/data-at="(\w+)">[^<]*/g,(_,i)=>`data-at="${i}">${window.atlasCopy[i][codes.indexOf(lang)]}`)
       .replace(/data-msg="(\w+)">[^<]*/g,(_,i)=>`data-msg="${i}">${text(lang,keys[i])}`)
       .replace(/(?:data-page-link="\w+" )?href="(index|web|crm|telegram)\.html/g,(_,p)=>`data-page-link="${p}" href="${filename(p,edition)}`)
       .replace(/aria-label="(Разделы|Схема городов|Меню)"/g,(_,k)=>`aria-label="${text(lang,k)}"`)

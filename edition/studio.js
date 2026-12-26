@@ -134,7 +134,7 @@
       'Яндекс Карты и 2ГИС',
     ];
   NEED.push('Автоматизация','Интеграции','Поддержка');
-  const bs = { biz: BIZ[0], need: new Set() };
+  const bs = { biz: '', need: new Set() };
   const chip = (v, on) =>
     `<button type="button" class="chip" aria-pressed="${on}" data-v="${esc(v)}">${esc(t(v))}</button>`;
   const place = $('#place'), format = $('#format');
@@ -154,7 +154,7 @@
   }
   $$('.atlas button').forEach(b=>b.onclick=()=>selectCity(b.dataset.place));
   $('.visit a').onclick=()=>{
-    $('#builder').open=true;
+    $('#builder').open=true;$('#extras').open=true;
     format.value='local';
     place.value=selectedCity;
     updateFormat();
@@ -173,8 +173,8 @@
     return [
       t('Здравствуйте!'), nm,
       $('#ref').value && byId.get($('#ref').value)?.n, $('#task').value.trim(),
-      t('Тип бизнеса')+': '+t(bs.biz),
-      t('Нужно')+': '+([...bs.need].map(t).join(', ') || t('пока не знаю, нужна консультация')),
+      bs.biz && t('Тип бизнеса')+': '+t(bs.biz),
+      bs.need.size && t('Нужно')+': '+[...bs.need].map(t).join(', '),
       t('Формат')+': '+t(local?'Лично':'Онлайн'),
       place.value!=='other' && t('Город')+': '+t(cities[place.value]),
       local && t('Хочу согласовать время встречи.'),
@@ -222,6 +222,7 @@
       await navigator.clipboard.writeText(btext());
       $('#st').textContent = t('Скопировано');
     } catch (err) {
+      $('#draft').open=true
       const r = document.createRange();
       r.selectNodeContents($('#out'));
       const s = getSelection();
@@ -291,7 +292,7 @@
     let config=projectSettings[id]
     if(config)bs.biz=BIZ[config[0]]
     bs.need=new Set([NEED[service??config[1]]])
-    $('#ref').value=id||'';$('#builder').open=true;brender()
+    $('#ref').value=id||'';$('#builder').open=true;$('#extras').open=true;brender()
   }
   $('#task').oninput=$('#ref').onchange=bupd
   function demoLinks(c) {
@@ -322,7 +323,7 @@
     <div class="modes" role="group" aria-label="${L('format')}">${['desk','mob'].map((k,n)=>button(L(k),'data-device="'+n+'" aria-pressed="'+(mode===n)+'"')).join('')}</div></div>
     <div class="display" data-id="${c.id}" data-mode="${mode}">${pic(desk,0)+pic(mobile,1)+companion}</div>
     <div class="context"><div><small>${esc(c.status)}</small><h3>${esc(c.tag)}</h3><p>${esc(c.lead)}</p></div>
-    <div><div class="actions"><a class="solid" href="#lab" data-lab="${i}">${words(labAction[c.id])} ${icon('arrow')}</a>
+    <div><div class="actions"><a class="solid" href="#bench" data-lab="${i}">${words(labAction[c.id])} ${icon('arrow')}</a>
     ${demoLinks(c)}</div><small>${L('shot')}</small>
     <a class="proposal" href="#builder" data-proposal="${c.id}">${L('again')} ${icon('arrow')}</a></div></div>
     <details><summary>${L('story')}</summary><div class="story"><div><h3>${t('Задача')}</h3><p>${esc(c.problem)}</p><h3>${t('Роль')}</h3><p>${esc(c.role)}</p><h3>${translated(["Практическая польза","In use","პრაქტიკული სარგებელი","Pratik fayda"])}</h3><p>${translated(benefit[c.id])}</p></div>
@@ -338,14 +339,24 @@
       $$('.device').forEach((b,j)=>b.tabIndex=small.matches&&j!==n?-1:0)
     })
     $$('.device').forEach((b,j)=>b.tabIndex=small.matches&&j!==mode?-1:0)
-    $$('#catalog a').forEach((a,j)=>a.setAttribute('aria-current',i===j))
+    $$('.piece > a').forEach((a,j)=>a.setAttribute('aria-current',i===j))
+  }
+  function viewMode(kind){
+    const detail=kind==='detail'
+    $('#casePanel').hidden=!detail
+    $('#catalog').hidden=$('#works .exTitle').hidden=detail
+    $('#lab').hidden=kind==='wall'
+    $('#labnav').hidden=detail
+    $('#lab').classList.toggle('attached',detail)
+    for(const node of $$('#lab .exTitle,#arena,#labs,#more'))node.hidden=detail
   }
   function select(index,scroll=true){
+    viewMode('detail')
     current=index
     if(!forced)mode=Number(small.matches)
     lab=current;labUI()
     showcase()
-    if(scroll){$('#works').scrollIntoView({behavior:paused?'instant':'smooth'});$('#showcase h2').focus({preventScroll:true})}
+    if(scroll){$('#works').scrollIntoView({behavior:'instant'});$('#showcase h2').focus({preventScroll:true})}
   }
   function change(step){
     const next=(current+step+cases.length)%cases.length
@@ -353,8 +364,31 @@
     select(next,false);$(step<0?'#prev':'#next').focus({preventScroll:true})
   }
   small.addEventListener('change',()=>{forced=false;mode=Number(small.matches);showcase()})
+  // The covers are framed excerpts. The viewer keeps the complete original screens.
+  const plates={
+    autoservice:['os/analytics','os/orders'],
+    travion:['travion','travion-route'],
+    salamuri:['s-menu2','s-menu','s-admin-d'],
+    gratuito:['work/gratuito-site/photos/cargo-1.jpg','g-mob','g-site'],
+    myata:['m-sched','m-an','@myata'],
+    chuburu:['c-home','c-rep','@chuburu'],
+    vardis:['v-ru','v-ka','v-admin'],
+    ves:['ves-d','ves-m2']
+  }
+  function exhibit(c,i){
+    const layers=plates[c.id].map(f=>`<img ${i>1?'loading="lazy"':''} decoding="async" src="${f.startsWith('work/')?f:imageURL(f)}" alt="">`).join('')
+    return `<article class="piece">
+      <a id="row-${c.id}" href="#case-${c.id}">
+        <figure aria-hidden="true">${layers}</figure>
+        <div class="caption"><strong>${esc(c.n)}</strong>${icon('outward')}</div>
+        <div class="type">${esc(c.tag)}</div>
+      </a>
+      <p>${translated(benefit[c.id])}</p>
+      <div class="credit"><small>${esc(c.status)}</small><a href="#case-${c.id}" data-trial="${i}">${words(labAction[c.id])} ${icon('arrow')}</a></div>
+    </article>`
+  }
   function indexUI(){
-    $('#catalog').innerHTML=cases.map((c,i)=>`<a href="#case-${c.id}" id="row-${c.id}"><span>0${i+1}</span><strong>${esc(c.n)}</strong><span>${esc(c.tag)}</span>${icon('outward')}</a>`).join('')
+    $('#catalog').innerHTML=cases.map(exhibit).join('')
     cases.forEach((c,i)=>{
       let el=$$('#pins a')[i]
       if(!el){el=document.createElement('a');el.href='#case-'+c.id;el.textContent='0'+(i+1);$('#pins').append(el)}
@@ -441,51 +475,55 @@
     }catch(error){console.warn('Atlas 2D',error.message);fallback()}
     finally{loading=false}
   }
-  let syncKey
+  let syncKey,manual=null,tween=0
+  const head=document.querySelector('header')
   function sync(){
-    const pos=journey.getBoundingClientRect()
-    const visible=pos.bottom>document.querySelector('header').offsetHeight+1
-    progress=Math.max(0,Math.min(1,scrollY/Math.max(1,journey.offsetHeight-plate.offsetHeight)))
-    const blend=paused ? Number(progress>.12) : Math.min(1,progress/.22)
-    const night=blend>=.5
-    plate.style.setProperty('--mix',blend)
-    $('.spread').inert=night
-    $('.drawing').inert=!night
-    plate.classList.toggle('evening',night)
+    const pos=plate.getBoundingClientRect()
+    const visible=pos.bottom>head.offsetHeight && pos.top<innerHeight
+    const natural=Math.min(1,Math.max(0,1-(pos.top-head.offsetHeight)/(innerHeight*.72)))
+    if(!visible){manual=null;cancelAnimationFrame(tween)}
+    progress=manual??natural
     const staticMode=paused||failed||!city3d
+    plate.classList.toggle('evening',progress>.5)
     plate.classList.toggle('still',staticMode)
-    const key=[night,failed,paused,window.QS_LANG].join()
+    const key=[progress>.5,staticMode,failed,paused,QS_LANG].join()
     if(key!==syncKey){
-    syncKey=key
-    $('#chapter').textContent=night?L('district'):'City in Motion'
-    $('#motion').hidden=failed
-    $('#motion').setAttribute('aria-pressed',String(paused))
-    $('#motion').textContent=L(paused?'resume':'pause')
-    $('#motion').ariaLabel=$('#motion').title=$('#motion').textContent
-    $('#explore span').textContent=night?L('backHome'):L('explore')
+      syncKey=key
+      $('#motion').hidden=failed
+      $('#motion').setAttribute('aria-pressed',String(paused))
+      $('#motion').ariaLabel=$('#motion').title=$('#motion').textContent=L(paused?'resume':'pause')
+      $('#explore').hidden=staticMode
+      $('#explore span').textContent=L(progress>.5?'plan':'district')
+      $('.cityTitle p').textContent=L(staticMode?'stillCity':'visitCity')
     }
-    if(progress>0&&visible&&!staticMode)city3d.update(Math.max(0,(progress-.22)/.78),true)
-    else city3d?.update(0,false)
-    if(progress>0&&visible&&!failed&&!paused)loadCity()
+    city3d?.update(progress,visible&&!staticMode)
+    if(pos.top<innerHeight*1.35&&pos.bottom>head.offsetHeight&&!failed&&!paused)loadCity()
   }
   let pending=false
   const queue=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;sync()})}}
   window.addEventListener('scroll',queue,{passive:true})
   window.addEventListener('resize',queue)
+  new ResizeObserver(queue).observe($('#works'))
   $('#motion').onclick=()=>{paused=!paused;sync();if(!paused)loadCity()}
   reduced.onchange=()=>{paused=reduced.matches;sync()}
-  function endOfScene(){return journey.offsetHeight-plate.offsetHeight}
-
+  function endOfScene(){return scrollY+plate.getBoundingClientRect().top-head.offsetHeight}
   $('#explore').onclick=()=>{
-    if(!paused)loadCity()
-    scrollTo({top:plate.classList.contains('evening')?0:endOfScene(),behavior:paused?'instant':'smooth'})
+    cancelAnimationFrame(tween)
+    const start=performance.now(),from=progress,to=progress>.5?0:1
+    function step(time){
+      const u=reduced.matches?1:Math.min(1,(time-start)/1100)
+      manual=from+(to-from)*u*u*(3-2*u)
+      sync()
+      if(u<1)tween=requestAnimationFrame(step)
+    }
+    tween=requestAnimationFrame(step)
   }
   function fly(i){
     const token=++flightToken
     const open=()=>{history.pushState(null,'','#case-'+cases[i].id);select(i)}
     if(paused||failed||!city3d){open();return}
     if(progress<.7){
-      scrollTo(0,endOfScene());sync()
+      manual=1;sync()
     }
     const start=performance.now(),y=scrollY
     plate.classList.add('flight')
@@ -536,10 +574,20 @@
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
   function route(){
     const key=location.hash.slice(1),pos=cases.findIndex(c=>'case-'+c.id===key)
-    if(pos>=0)select(pos)
-    else if(key==='arena'){$('#arena').open=true;$('#arena').scrollIntoView()}
-    else if(key==='builder')$('#builder').open=true
-    else if(key==='street'||key==='choices')scrollTo(0,endOfScene())
+    if(pos>=0){select(pos);return}
+    if(key==='bench'&&!$('#lab').hidden){$('#bench').scrollIntoView();return}
+    if(['arena','lab','more','labs','bench'].includes(key)){
+      viewMode('lab')
+      if(key==='arena'||key==='more')$('#'+key).open=true
+    }else if(key==='builder'){
+      $('#builder').open=true
+    }else if(key==='street'||key==='choices'){
+      manual=1;scrollTo(0,endOfScene());sync();return
+    }else if(['','works','catalog','top'].includes(key)){
+      viewMode('wall')
+    }
+    const target=document.getElementById(key)
+    if(target)target.scrollIntoView()
   }
   window.addEventListener('hashchange',route)
   window.addEventListener('keydown',e=>{if(e.key==='Escape')flightToken++})
@@ -548,6 +596,7 @@
     if(!menu.contains(e.target)&&!e.target.closest('.language'))toggleMenu(false)
     if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
     if(!a.closest('#pins'))flightToken++
+    if(a.hash==='#works'&&location.hash==='#works')viewMode('wall')
     if(a.dataset.shot)zoom(a.dataset.shot,a.querySelector('img')?.alt)
     if(a.dataset.proposal)refer(a.dataset.proposal)
     if(a.dataset.service)refer('',Number(a.dataset.service))
@@ -560,7 +609,12 @@
       const i=cases.findIndex(c=>'#case-'+c.id===a.hash)
       if(i<0)return
       if(a.closest('#journey'))fly(i)
-      else{history.pushState(null,'',a.hash);select(i)}
+      else{
+        history.pushState(null,'',a.hash)
+        const trial=a.hasAttribute('data-trial')
+        select(i,!trial)
+        if(trial){$('#bench').scrollIntoView();$('#bench').focus({preventScroll:true})}
+      }
     }
   })
   function localize(){
@@ -569,11 +623,11 @@
     $$('[data-at]').forEach(el=>el.textContent=L(el.dataset.at))
     $('#ref').innerHTML='<option value="">'+L('none')+'</option>'+cases.map(c=>'<option value="'+c.id+'">'+esc(c.n)+'</option>').join('')
     $('#ref').value=id
-    selectCity(selectedCity);brender();indexUI();showcase();labUI();sync();toggleMenu(false)
+    selectCity(selectedCity);brender();indexUI();showcase();labUI();syncKey=null;sync();toggleMenu(false)
   }
   window.addEventListener('qs-language',localize)
   localize()
-  if(location.hash)requestAnimationFrame(()=>{route();const target=document.getElementById(location.hash.slice(1));if(target)target.scrollIntoView()})
+  if(location.hash)requestAnimationFrame(route)
   // Wait for intent before allocating the renderer on the landing screen.
   for(const event of ['pointerenter','focus']){
     $('#explore').addEventListener(event,loadCity)

@@ -1,18 +1,5 @@
 (() => {
   'use strict';
-  // Loaded before i18n so these messages participate in the same locale switch.
-  const messages = {
-    west: ['Повернуть на запад','Rotate west','დასავლეთისკენ მოტრიალება','Batıya döndür'],
-    east: ['Повернуть на восток','Rotate east','აღმოსავლეთისკენ მოტრიალება','Doğuya döndür'],
-    flat: ['На карте','Map view','რუკაზე','Haritada göster'],
-    sphere: ['На глобусе','Globe view','გლობუსზე','Kürede göster'],
-    cover: ['Обложка будущего фильма о студии','Cover for our upcoming studio film','სტუდიის მომავალი ფილმის გარეკანი','Stüdyo filmimizin kapak tasarımı'],
-    emailDraft: ['Открыть в почте','Open in email','ელფოსტით გახსნა','E-postada aç'],
-    romanRole: ['Разработка и запуск','Development & launch','პროგრამირება და გაშვება','Geliştirme ve yayın'],
-    saidRole: ['Визуальная стилистика','Visual style','ვიზუალური სტილი','Görsel stil'],
-    petreRole: ['Развитие бизнеса','Business development','ბიზნესის განვითარება','İş geliştirme']
-  };
-  Object.assign(window.QS_MESSAGES, messages);
   const el = id => document.getElementById(id);
   const globe = el('globe'), svg = el('earth').ownerSVGElement;
   const orbit = document.querySelector('.orbit'), toggle = el('overview');
@@ -125,7 +112,7 @@
   function show() {
     toggle.hidden=!ready;
     toggle.dataset.msg=flat?'sphere':'flat';
-    toggle.textContent=window.t(messages[toggle.dataset.msg][0]);
+    toggle.textContent=window.t(worldMessages[toggle.dataset.msg][0]);
     globe.hidden=orbit.hidden=flat||!ready;
     svg.style.display=globe.hidden?'block':'none';
     paint();
@@ -148,7 +135,7 @@
   globe.onlostpointercapture=()=>{drag=null;};
 
   window.addEventListener('qs-language',()=>{
-    document.querySelectorAll('.orbit button').forEach(b=>b.ariaLabel=window.t(messages[b.dataset.title][0]));
+    document.querySelectorAll('.orbit button').forEach(b=>b.ariaLabel=window.t(worldMessages[b.dataset.title][0]));
     show();
   });
   const visibility=new IntersectionObserver(entries=>{

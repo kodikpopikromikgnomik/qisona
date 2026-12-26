@@ -29,7 +29,7 @@
     timeline.kill()
     q.style.removeProperty('opacity')
     box.replaceChildren()
-    if (document.activeElement===skip) document.querySelector('#explore').focus({preventScroll:true})
+    if (document.activeElement===skip) document.querySelector('.prompts .solid').focus({preventScroll:true})
     skip.hidden=true
     events.abort()
   }

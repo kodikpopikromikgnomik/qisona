@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="edition/district.css">
     <script defer src="edition/gsap.min.js"></script>
     <script defer src="edition/intro.js"></script>
+    <link rel="stylesheet" href="edition/exhibition.css">
   </head>
   <body data-page="index" data-edition="en" id="top">
     <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -48,40 +49,35 @@
 <header><div class="wrap bar">
  <a class="brand" href="#top"><img src="favicon.svg" alt="">QISONA</a>
  <nav id="nav" data-nav>
- <a href="#works" data-msg="work">Work</a><a href="#lab">Lab</a><a href="#business" data-msg="services">Services</a><a href="#meet">World</a><a href="#team" data-msg="team">Team</a>
- </nav><div class="language"></div><a class="reach" href="#contact"><span data-at="discuss"></span><svg><use href="#outward"/></svg></a>
+ <a href="#works" data-msg="work">Work</a><a href="#street" data-at="district">District</a><a href="#business" data-msg="services">Services</a><a href="#team" data-at="studio">Studio</a>
+ </nav><div class="language"></div>
  <button id="hamb" aria-controls="nav"><svg><use href="#menu"/></svg></button>
  </div></header>
  <main id="index">
- <div id="journey"><div class="plate">
- <div class="spread wrap">
- <div class="copy">
- <div class="label"><i></i>QISONA ATLAS <span>/</span> CITY IN MOTION</div>
- <h1><span data-at="title">Сайты и CRM</span> <span data-at="title2">для бизнеса</span></h1>
- <p data-at="intro"></p>
- <div class="actions"><a class="solid" href="#works"><span data-at="view">Смотреть проекты</span><svg><use href="#arrow"/></svg></a>
- <a class="mobileBrief" href="#contact"><span data-at="discuss"></span><svg><use href="#outward"/></svg></a></div>
- </div>
- <div class="portal" aria-hidden="true">
- <div class="scale"></div><div class="axis"></div>
- <img src="edition/q.webp" srcset="edition/q-sm.webp 960w, edition/q.webp 1920w" sizes="(max-width:760px) 100vw, 58vw" width="1920" height="1920" fetchpriority="high" alt="">
- <div id="collage"></div><div class="fig">Q / 01</div>
- </div></div>
- <button id="skip" hidden data-at="skip"></button>
- <div class="drawing" inert><div class="stage"><div id="render"></div><div id="pins"></div></div></div>
- <div class="wrap legend"><div class="switch">
- <button id="explore"><svg><use href="#arrow"/></svg><span data-at="explore"></span></button>
- <span id="chapter" aria-hidden="true"></span>
- <button id="motion"></button><a href="#catalog"><svg><use href="#grid"/></svg><span data-at="catalog"></span> / 08</a>
- </div></div>
- </div></div>
- <section id="works" class="wrap block">
- <div class="cap"><span>01 / <span data-msg="work">Work</span></span><a href="#catalog" data-at="all"></a></div>
- <div id="showcase"></div><div id="catalog"></div>
+ <section id="opening">
+  <div class="wrap opening">
+   <div class="pitch">
+    <h1><span data-at="title">Websites & CRM</span> <span data-at="title2">for business</span></h1>
+    <p data-at="intro">We build websites and Telegram Mini Apps that bring bookings, orders and payments together.</p>
+    <div class="prompts"><a class="solid" href="#works"><span data-at="view">View projects</span><svg><use href="#arrow"/></svg></a>
+    <a href="#contact" data-at="discuss">Start a project</a></div>
+   </div>
+   <div class="portal" aria-hidden="true">
+    <img src="edition/q.webp" srcset="edition/q-sm.webp 960w, edition/q.webp 1920w" sizes="(max-width:760px) 100vw, 58vw" width="1920" height="1920" fetchpriority="high" alt="">
+    <div class="channel"><img src="assets/img/os/orders.webp" alt=""><img src="assets/img/shot/travion.jpg" alt=""></div>
+    <div id="collage"></div>
+   </div>
+   <button id="skip" hidden data-at="skip">Skip</button>
+  </div>
  </section>
- <section id="lab" class="block"><div class="wrap">
- <div class="cap">02 / QISONA LAB</div><h2 data-at="try"></h2>
- <div id="labnav"></div><div id="bench"></div>
+ <section id="works" class="wrap block">
+  <div class="exTitle"><h2 data-msg="work">Work</h2><a href="#lab">QISONA Lab <svg><use href="#outward"/></svg></a></div>
+  <div id="catalog"></div>
+  <div id="casePanel" hidden><a class="return" href="#works"><svg><use href="#arrow"/></svg><span data-at="all">All projects</span></a><div id="showcase"></div></div>
+ </section>
+ <section id="lab" class="block" hidden><div class="wrap">
+ <div class="exTitle"><h2>QISONA Lab</h2><a href="#works" data-at="all">All projects</a></div>
+ <div id="labnav"></div><div id="bench" tabindex="-1"></div>
  <details id="arena">
           <summary data-msg="arena">Exam Arena · Telegram Mini App</summary>
           <div id="arena-body"></div>
@@ -92,10 +88,57 @@
           <div class="gallery" id="rail"></div>
         </details>
       </div></section>
- <section id="business" class="wrap block"><div class="cap">03 / QISONA</div><h2 data-msg="services">Services</h2><div id="services"></div></section>
+ <section id="journey">
+ <div class="wrap cityTitle"><h2 data-at="district">District</h2><p data-at="visitCity">Select a building to open a project. Drag sideways to rotate the district.</p></div>
+ <div class="plate">
+  <div class="drawing"><div class="stage"><div id="render"></div><div id="pins"></div></div></div>
+  <div class="wrap legend"><div class="switch">
+   <button id="explore"><svg><use href="#arrow"/></svg><span data-at="explore">Explore district</span></button>
+   <button id="motion"></button>
+  </div></div>
+ </div>
+ </section>
+ <section id="business" class="wrap block"><div><h2 data-msg="services">Services</h2><div id="services"></div></div>
+        <div class="process"><h3 data-msg="process">How we work</h3>
+          <p data-msg="workflow">We follow a real enquiry and agree on scope, timing and acceptance criteria. You test the demo as a customer and as a staff member. After revisions, we connect services and train your team.</p>
+          <p data-msg="contract">Roman works under contract as a self-employed developer and issues receipts. He uses AI coding tools and takes responsibility for architecture, testing and launch.</p>
+        </div>
+ </section>
+ <section id="team" class="wrap block">
+
+   <h2 data-msg="team">Team</h2>
+   <div class="people">
+     <article>
+       <svg viewBox="0 0 120 90" aria-hidden="true">
+         <g id="frame"><path d="M7 25 43 7 79 25 43 43ZM7 25v32l36 18 36-18V25M43 43v32"/></g>
+         <use href="#frame" x="15"/><use href="#frame" x="30"/>
+       </svg>
+       <div><h3 data-msg="roman">Roman Letodiani</h3><strong data-msg="romanRole">Development & launch</strong></div>
+       <p data-msg="romanBio">Designs interfaces and system architecture, develops, tests and launches each project.</p>
+     </article>
+     <article>
+       <svg viewBox="0 0 120 90" aria-hidden="true">
+         <g transform="rotate(-30 60 45)">
+           <ellipse id="lens" cx="38" cy="45" rx="23" ry="33"/>
+           <use href="#lens" x="11"/><use href="#lens" x="22"/><use href="#lens" x="33"/><use href="#lens" x="44"/>
+         </g>
+       </svg>
+       <div><h3 data-msg="said">Said Izmailov</h3><strong data-msg="saidRole">Visual style</strong></div>
+       <p data-msg="saidBio">Shapes the visual concept, chooses the colour palette and keeps every screen consistent.</p>
+     </article>
+     <article>
+       <svg viewBox="0 0 120 90" aria-hidden="true">
+         <path id="span" d="M6 48 59 19 112 48 59 77Z"/>
+         <use href="#span" y="-10"/><use href="#span" y="-5"/><use href="#span" y="5"/>
+       </svg>
+       <div><h3 data-msg="petre">Petre (Pyotr) Bendeliani</h3><strong data-msg="petreRole">Business development</strong></div>
+       <p data-msg="petreBio">Finds new clients, leads initial discussions, handles business correspondence and develops partnerships.</p>
+     </article>
+   </div>
+ </section>
  <section id="meet" class="block">
    <div class="wrap">
-     <div class="cap">04 / QISONA WORLD</div>
+
      <div class="world">
        <div class="availability">
          <h2 data-msg="meetings">Meetings</h2>
@@ -122,7 +165,7 @@
              <button id="west" data-title="west"><svg><use href="#arrow"/></svg></button>
              <button id="east" data-title="east"><svg><use href="#arrow"/></svg></button>
            </div>
-           <button id="overview" hidden data-msg="flat">undefined</button>
+           <button id="overview" hidden data-msg="flat">Map view</button>
          </div>
        </div>
        <div class="visit">
@@ -135,55 +178,19 @@
      </div>
    </div>
  </section>
- <section id="team" class="wrap block">
-   <div class="cap">05 / QISONA</div>
-   <h2 data-msg="team">Team</h2>
-   <div class="people">
-     <article>
-       <svg viewBox="0 0 120 90" aria-hidden="true">
-         <g id="frame"><path d="M7 25 43 7 79 25 43 43ZM7 25v32l36 18 36-18V25M43 43v32"/></g>
-         <use href="#frame" x="15"/><use href="#frame" x="30"/>
-       </svg>
-       <div><h3 data-msg="roman">Roman Letodiani</h3><strong data-msg="romanRole">Developer</strong></div>
-       <p data-msg="romanBio">Designs interfaces and system architecture, develops, tests and launches each project.</p>
-     </article>
-     <article>
-       <svg viewBox="0 0 120 90" aria-hidden="true">
-         <g transform="rotate(-30 60 45)">
-           <ellipse id="lens" cx="38" cy="45" rx="23" ry="33"/>
-           <use href="#lens" x="11"/><use href="#lens" x="22"/><use href="#lens" x="33"/><use href="#lens" x="44"/>
-         </g>
-       </svg>
-       <div><h3 data-msg="said">Said Izmailov</h3><strong data-msg="saidRole">Visual Stylist</strong></div>
-       <p data-msg="saidBio">Shapes the visual concept, chooses the colour palette and keeps every screen consistent.</p>
-     </article>
-     <article>
-       <svg viewBox="0 0 120 90" aria-hidden="true">
-         <path id="span" d="M6 48 59 19 112 48 59 77Z"/>
-         <use href="#span" y="-10"/><use href="#span" y="-5"/><use href="#span" y="5"/>
-       </svg>
-       <div><h3 data-msg="petre">Petre (Pyotr) Bendeliani</h3><strong data-msg="petreRole">Business Development Manager</strong></div>
-       <p data-msg="petreBio">Finds new clients, leads initial discussions, handles business correspondence and develops partnerships.</p>
-     </article>
-   </div>
-        <details><summary data-msg="process">How we work</summary>
-          <p data-msg="workflow">We follow a real enquiry and agree on scope, timing and acceptance criteria. You test the demo as a customer and as a staff member. After revisions, we connect services and train your team.</p>
-          <p data-msg="contract">Roman works under contract as a self-employed developer and issues receipts. He uses AI coding tools and takes responsibility for architecture, testing and launch.</p>
-        </details>
-      </section>
       <section id="showreel" class="wrap">
-        <div class="cap">06 / QISONA SHOWREEL</div>
+
         <figure>
           <img width="1600" height="640" loading="lazy" src="edition/reel.svg" alt="">
-          <figcaption><span>QISONA<br>CITY IN MOTION</span><small data-msg="cover">undefined</small></figcaption>
+          <figcaption><span>QISONA<br>CITY IN MOTION</span><small data-msg="cover">Cover for our upcoming studio film</small></figcaption>
         </figure>
         <video muted controls playsinline hidden preload="none" poster="edition/reel.svg" aria-label="QISONA Showreel"></video>
       </section>
       <section id="contact" class="block">
-        <div class="wrap cap">07 / QISONA</div>
+
         <div class="wrap contact">
         <div>
-          <h2 data-msg="discuss">Let’s talk</h2>
+          <h2 data-msg="discuss">Start a project</h2>
           <a class="telegram more" href="https://t.me/QisonaRRL" target="_blank" rel="noopener"
             ><svg><use href="#send" /></svg>@QisonaRRL</a
           >
@@ -194,10 +201,10 @@
         </div>
         <div>
 
-          <details open id="builder">
-            <summary data-msg="brief">Build a project brief</summary>
+          <details id="builder">
+            <summary data-at="briefStart">Tell us about your project</summary>
             <form class="form" id="brief">
-              <div>
+<label><span data-at="task">What would you like to change?</span><textarea rows="3" id="task" maxlength="400"></textarea></label><details id="extras"><summary data-at="options">Details and meeting preferences</summary>              <div>
                 <label id="l-biz" data-msg="business">Business type</label>
                 <div class="chips" id="biz" role="group" aria-labelledby="l-biz"></div>
               </div>
@@ -214,16 +221,16 @@
                   autocomplete="organization"
                 />
               </div>
-              <label><span data-at="project"></span><select id="ref"></select></label><label><span data-at="task"></span><textarea rows="3" id="task" maxlength="400"></textarea></label><div class="meeting-fields">
+              <label><span data-at="project">Reference project</span><select id="ref"></select></label><div class="meeting-fields">
                 <label><span data-msg="format">Meeting format</span><select id="format"><option value="online" data-msg="online">Online</option><option value="local" data-msg="personal">In person</option></select></label>
                 <label><span data-msg="city">City</span><select id="place"><option value="other" data-msg="otherCity">Another city</option><option value="msk" data-msg="moscow">Moscow</option><option value="tbs" data-msg="tbilisi">Tbilisi</option><option value="kut" data-msg="kutaisi">Kutaisi</option></select></label>
               </div>
-              <div class="msg" id="out" aria-live="polite"></div>
-              <p data-at="draft"></p><div class="acts">
+</details><details id="draft"><summary data-at="preview">Review message</summary>              <div class="msg" id="out" aria-live="polite"></div></details>
+              <p data-at="draft">Review this draft and send it via Telegram or email.</p><div class="acts">
                 <a class="btn primary" id="tgl" hidden target="_blank" rel="noopener"
                   ><svg><use href="#send" /></svg
                   ><span data-msg="openTelegram">Open in Telegram</span></a
-                ><a class="btn" id="emailDraft" data-msg="emailDraft">undefined</a><button type="button" class="btn" id="cp"><span data-msg="copy">Copy request</span></button
+                ><a class="btn" id="emailDraft" data-msg="emailDraft">Open in email</a><button type="button" class="btn" id="cp"><span data-msg="copy">Copy request</span></button
                 ><span id="st" role="status"></span>
               </div>
             </form>

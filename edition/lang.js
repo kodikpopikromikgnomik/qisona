@@ -2,12 +2,19 @@
 window.atlasCopy = Object.fromEntries(`
 title|Сайты и CRM|Websites & CRM|საიტები და CRM|Web ve CRM
 title2|для бизнеса|for business|ბიზნესისთვის|işletmeler için
-intro|Проектируем цифровые продукты, автоматизируем процессы и запускаем Telegram Mini Apps.|We design digital products, automate workflows and build Telegram Mini Apps.|ვქმნით ციფრულ პროდუქტებს, ვახდენთ პროცესების ავტომატიზაციას და ვამუშავებთ Telegram Mini Apps-ს.|Dijital ürünler tasarlıyor, süreçleri otomatikleştiriyor ve Telegram Mini Apps geliştiriyoruz.
+intro|Проектируем сайты и Telegram Mini Apps. Связываем запись, заказы и оплату в одной системе.|We build websites and Telegram Mini Apps that bring bookings, orders and payments together.|ვქმნით საიტებსა და Telegram Mini Apps-ს. ჯავშნებს, შეკვეთებსა და გადახდებს ერთ სისტემაში ვაერთიანებთ.|Web siteleri ve Telegram Mini Apps geliştiriyoruz. Rezervasyon, sipariş ve ödemeleri tek sistemde topluyoruz.
+studio|Студия|Studio|სტუდია|Stüdyo
+briefStart|Рассказать о задаче|Tell us about your project|გვიამბეთ ამოცანის შესახებ|Projenizi anlatın
+options|Детали и формат встречи|Details and meeting preferences|დეტალები და შეხვედრის ფორმატი|Ayrıntılar ve görüşme şekli
+preview|Проверить текст сообщения|Review message|შეტყობინების გადახედვა|Mesajı kontrol et
+visitCity|Выберите здание, чтобы открыть проект. Поверните квартал движением в сторону.|Select a building to open a project. Drag sideways to rotate the district.|აირჩიეთ შენობა პროექტის სანახავად. მოაბრუნეთ კვარტალი გვერდზე გასმით.|Projeyi açmak için bir bina seçin. Mahalleye farklı açılardan bakmak için yana sürükleyin.
+stillCity|Выберите здание, чтобы открыть проект.|Select a building to open a project.|აირჩიეთ შენობა პროექტის სანახავად.|Projeyi açmak için bir bina seçin.
+plan|Чертёж|Blueprint|ნახაზი|Plan
 skip|Пропустить|Skip|გამოტოვება|Atla
 backHome|К началу|Back to top|დასაწყისში|Başa dön
-view|Смотреть проекты|View projects|პროექტების ნახვა|Projeleri gör
+view|Смотреть работы|View projects|პროექტების ნახვა|Projeleri gör
 explore|В квартал|Explore district|კვარტალში|Mahalleyi keşfet
-discuss|Обсудить задачу|Start a project|დაგვიკავშირდით|İletişim
+discuss|Обсудить проект|Start a project|დაგვიკავშირდით|İletişim
 district|Квартал|District|კვარტალი|Mahalle
 catalog|Каталог|Index|კატალოგი|Katalog
 all|Все проекты|All projects|ყველა პროექტი|Tüm projeler
@@ -68,3 +75,17 @@ owner|Панель владельца|Owner dashboard|მფლობელი�
 store|Витрина|Storefront|ვიტრინა|Vitrin
 format|Режим просмотра|View mode|ნახვის რეჟიმი|Görünüm
 `.trim().split('\n').map(s=>{const [key,...v]=s.split('|');window.QS_MESSAGES['atlas_'+key]=v;return [key,v]}))
+
+  // Loaded before i18n so these messages participate in the same locale switch.
+  const worldMessages = {
+    west: ['Повернуть на запад','Rotate west','დასავლეთისკენ მოტრიალება','Batıya döndür'],
+    east: ['Повернуть на восток','Rotate east','აღმოსავლეთისკენ მოტრიალება','Doğuya döndür'],
+    flat: ['На карте','Map view','რუკაზე','Haritada göster'],
+    sphere: ['На глобусе','Globe view','გლობუსზე','Kürede göster'],
+    cover: ['Обложка будущего фильма о студии','Cover for our upcoming studio film','სტუდიის მომავალი ფილმის გარეკანი','Stüdyo filmimizin kapak tasarımı'],
+    emailDraft: ['Открыть в почте','Open in email','ელფოსტით გახსნა','E-postada aç'],
+    romanRole: ['Разработка и запуск','Development & launch','პროგრამირება და გაშვება','Geliştirme ve yayın'],
+    saidRole: ['Визуальная стилистика','Visual style','ვიზუალური სტილი','Görsel stil'],
+    petreRole: ['Развитие бизнеса','Business development','ბიზნესის განვითარება','İş geliştirme']
+  };
+  Object.assign(window.QS_MESSAGES, worldMessages);
