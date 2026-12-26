@@ -2,9 +2,11 @@
 window.atlasCopy = Object.fromEntries(`
 title|Сайты и CRM|Websites & CRM|საიტები და CRM|Web ve CRM
 title2|для бизнеса|for business|ბიზნესისთვის|işletmeler için
-intro|Создаём сайты, приложения для Telegram и системы управления заказами. Работаем по всему миру.|We build websites, Telegram apps and order management systems for businesses worldwide.|ვქმნით საიტებს, Telegram აპებსა და შეკვეთების მართვის სისტემებს. ვმუშაობთ მთელ მსოფლიოში.|Dünya çapında web siteleri, Telegram uygulamaları ve sipariş yönetim sistemleri geliştiriyoruz.
+intro|Проектируем цифровые продукты, автоматизируем процессы и запускаем Telegram Mini Apps.|We design digital products, automate workflows and build Telegram Mini Apps.|ვქმნით ციფრულ პროდუქტებს, ვახდენთ პროცესების ავტომატიზაციას და ვამუშავებთ Telegram Mini Apps-ს.|Dijital ürünler tasarlıyor, süreçleri otomatikleştiriyor ve Telegram Mini Apps geliştiriyoruz.
+skip|Пропустить|Skip|გამოტოვება|Atla
+backHome|К началу|Back to top|დასაწყისში|Başa dön
 view|Смотреть проекты|View projects|პროექტების ნახვა|Projeleri gör
-explore|Исследовать|Explore|დათვალიერება|Keşfet
+explore|В квартал|Explore district|კვარტალში|Mahalleyi keşfet
 discuss|Обсудить задачу|Start a project|დაგვიკავშირდით|İletişim
 district|Квартал|District|კვარტალი|Mahalle
 catalog|Каталог|Index|კატალოგი|Katalog
