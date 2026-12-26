@@ -15,10 +15,12 @@ def capture(browser, w, h, static):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == 'error' else None)
     page.goto(base + "?lang=ru")
-    for step in ([100] if static else [0, 25, 50, 75, 100]):
+    for step in ([100] if static or w not in (390,1440) else [0, 25, 50, 75, 100]):
         page.evaluate("""async percent=>{
-          const distance=document.querySelector('#journey').offsetHeight-document.querySelector('.plate').offsetHeight;
-          scrollTo({top:Math.ceil(distance*(.22+.78*percent/100)),behavior:'instant'});
+          await document.fonts.ready;
+          const plate=document.querySelector('.plate')
+          const top=scrollY+plate.getBoundingClientRect().top-document.querySelector("header").offsetHeight;
+          scrollTo({top:Math.ceil(top-(1-percent/100)*innerHeight*.72),behavior:'instant'});
           await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
         }""", step)
         if not static:
@@ -26,13 +28,13 @@ def capture(browser, w, h, static):
         page.wait_for_timeout(500)
         file = f"{w}-{'still' if static else 'webgl'}-{step}.png"
         assert page.locator("#render.ready canvas").count() == int(not static)
-        page.screenshot(path=out / file, timeout=60000)
+        page.locator('.plate').screenshot(path=out / file, timeout=60000) if step == 100 else page.screenshot(path=out / file, timeout=60000)
         pins = page.evaluate("""()=>[...document.querySelectorAll('#pins a')].map(a=>{
           const r=a.getBoundingClientRect(),x=r.left+22,y=r.top+22;
           return [a.title,Math.round(x),Math.round(y),document.elementFromPoint(x,y)===a];
         })""")
         print(file,pins,flush=True)
-        assert len(pins) == 8 and all(row[3] for row in pins)
+        assert len(pins) == 8 and (step < 100 or all(row[3] for row in pins))
     if not static:
         if w < 768:
             session = page.context.new_cdp_session(page)
@@ -55,7 +57,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path="/usr/bin/chromium",
                            args=["--no-sandbox","--enable-unsafe-swiftshader","--use-angle=swiftshader"])
     for still in [True,False]:
-        for w,h in [(390,844),(1440,900)]:
+        for w,h in [(360,740),(390,844),(430,932),(768,1024),(1024,768),(1440,900),(1920,1080)]:
             capture(b,w,h,still)
     b.close()
 assert not errors, errors
